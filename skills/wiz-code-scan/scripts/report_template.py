@@ -38,31 +38,39 @@ SCANNED_COMMIT = "<commit>"  # head of BRANCH at SCAN_TIME
 CURRENT_COMMIT = "<commit>"  # head of BRANCH that the cited file lines refer to; equal to SCANNED_COMMIT when unchanged
 # Code that arrived after the scan, and whether it touches a setting any finding checks. Used only when the commits differ.
 SCOPE_NOTE = "<Code merged after the scan, and the git diff result for the cited files.>"
-SEVERITY = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 4, "LOW": 0, "INFORMATIONAL": 0}  # open findings from Wiz
-PROVIDER = "<provider> <pinned version>"
-SOURCES = "<Where contract rules and design choices come from, with file paths.>"
+SEVERITY = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 4, "LOW": 0, "INFORMATIONAL": 0}  # unresolved findings from Wiz (API status OPEN)
+IGNORED_SEVERITY = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 1, "LOW": 0, "INFORMATIONAL": 0}  # ignored findings (API status REJECTED)
 # One entry per version, newest first: (version, date, [one line per change, with the section it touches]).
 HISTORY = [
     ("1.0", "<D Month YYYY>", ["First report."]),
 ]
 
 # Each finding sits in exactly one level. A row is one Wiz rule and becomes a numbered subsection titled with the rule name,
-# so write the name exactly as Wiz returns it (rule.name). The count is the number of that rule's findings in this level.
-# The note qualifies the count, such as "one-click" or the roots the findings are in, and may be empty.
-LEVEL_1 = [  # (Wiz rule name, count, note, file, change)
-    ("<Wiz rule name>", 1, "", "`<path>:<line>`", "<In-place change, and the effect while it applies.>"),
+# so write the name exactly as Wiz returns it (rule.name). The count is the number of that rule's findings in this level and is
+# the whole Findings cell: a note such as "one-click", or the resources the findings are on, goes in the reason.
+LEVEL_1 = [  # (Wiz rule name, count, file, change)
+    ("<Wiz rule name>", 1, "`<path>:<line>`", "<In-place change, and the effect while it applies.>"),
 ]
 LEVEL_1_WAITING = 0  # Level 1 findings that wait for the prerequisite in LEVEL_1_NOTE
 LEVEL_1_NOTE = "<Prerequisite outside the repository and which findings wait for it, or empty.>"
-LEVEL_2 = [  # (Wiz rule name, count, note, file, change)
-    ("<Wiz rule name>", 1, "", "`<path>:<line>`", "<Change, and the risk it removes.>"),
+LEVEL_2 = [  # (Wiz rule name, count, file, change)
+    ("<Wiz rule name>", 1, "`<path>:<line>`", "<Change, and the risk it removes.>"),
 ]
 LEVEL_2_NOTE = "<What the replacement disrupts, or empty.>"
-LEVEL_3 = [  # (Wiz rule name, count, note, "Forces new" or "In place", why it is not needed, harmless in-place change)
-    ("<Wiz rule name>", 1, "", "In place", "<Why the environment or the design does not need it.>", False),
+# In Levels 3 and 4 the affected environment is a plain list of the environments whose code lacks the setting, such as
+# "DEV, TST". An environment that already has the setting is left out of the list and named in the reason.
+LEVEL_3 = [  # (Wiz rule name, count, affected environment, "Forces new" or "In place", why it is not needed, harmless in-place change)
+    ("<Wiz rule name>", 1, "<ENV, ENV>", "In place", "<Why the environment or the design does not need it.>", False),
 ]
-LEVEL_4 = [  # (Wiz rule name, count, note, reason)
-    ("<Wiz rule name>", 1, "", "<Contract rule, unsupported setting, conflicting rule, or renamed attribute.>"),
+LEVEL_4 = [  # (Wiz rule name, count, affected environment, "Forces new" or "In place", reason)
+    ("<Wiz rule name>", 1, "<ENV, ENV>", "In place",
+     "<Contract rule, unsupported setting, conflicting rule, or renamed attribute.>"),
+]
+# Findings that Wiz ignores (API status REJECTED). They count in the total and sit in no fix level. When no ignore rule
+# matches a finding, the ignore rule value says that the finding is ignored without an ignore rule.
+IGNORED = [  # (Wiz rule name, count, ignore rule, reason)
+    ("<Wiz rule name>", 1, "`<ignore rule name>`, created on <D Month YYYY> with the reason <reason>. <Expiry date, or that it has none.>",
+     "<Why the finding is ignored.>"),
 ]
 
 VERSION, REVISED, CHANGES = HISTORY[0]
@@ -207,23 +215,29 @@ def total(rows):
     return sum(r[1] for r in rows)
 
 
+def are(n):
+    return "is" if n == 1 else "are"
+
+
 def level(key, title, labels, rows, note=""):
     """Level section: the note, then one numbered subsection per Wiz rule, titled with the rule name.
 
-    A row is the Wiz rule name, the finding count, a note on the count, then exactly one value per label.
+    A row is the Wiz rule name, the finding count, then exactly one value per label.
     """
     flow = [P(note)] if note else []
     if not rows:
         flow.append(P("No finding is in this level."))
-    for n, (name, count, count_note, *values) in enumerate(rows, 1):
+    for n, (name, count, *values) in enumerate(rows, 1):
         if len(values) != len(labels):
-            raise SystemExit(f"{key} row {n} ({name}): expected {len(labels)} values after the name, count and note "
+            raise SystemExit(f"{key} row {n} ({name}): expected {len(labels)} values after the name and count "
                              f"({', '.join(labels)}), found {len(values)}")
         head = Paragraph(fmt(f"{NUMBER.get(key, '?')}.{n} {name}"), H3)
-        fields = [("Findings", f"{count} ({count_note})" if count_note else str(count)), *zip(labels, values)]
+        fields = [("Findings", str(count)), *zip(labels, values)]
         t = Table([[P(k, CELL_HEAD), P(v, CELL)] for k, v in fields], colWidths=[W * 0.22, W * 0.78], hAlign="LEFT", spaceAfter=5)
         t.setStyle(TableStyle([("BACKGROUND", (0, 0), (0, -1), HEAD_BG), *GRID]))
         flow.append(KeepTogether([head, t]))
+    if note and rows:  # keep the note on the same page as the first subsection
+        flow[:2] = [KeepTogether([flow[0], *flow[1]._content])]
     return section(key, title, *flow)
 
 
@@ -231,15 +245,17 @@ def story():
     n1, n2, n3, n4 = (total(rows) for rows in (LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4))
     reported = n1 + n2 + n3 + n4
     fixable, stay = n1 + n2, n3 + n4
+    ignored = total(IGNORED)
     for n, r in enumerate(LEVEL_3, 1):
         if len(r) != 6:  # so that r[5] is the harmless flag and r[:5] is the row level() shows
-            raise SystemExit(f"level-3 row {n} ({r[0]}): expected 6 values (name, count, note, change type, why, harmless flag), "
+            raise SystemExit(f"level-3 row {n} ({r[0]}): expected 6 values (name, count, affected environment, change type, why, harmless flag), "
                              f"found {len(r)}")
     harmless = sum(r[1] for r in LEVEL_3 if r[5])
-    high = SEVERITY["CRITICAL"] + SEVERITY["HIGH"]
-    severe = (f"{SEVERITY['HIGH']} are high and {SEVERITY['CRITICAL']} are critical." if high else
-              "No finding is high or critical.")
-    skipped = SEVERITY["LOW"] + SEVERITY["INFORMATIONAL"]
+    both = (SEVERITY, IGNORED_SEVERITY)
+    high = sum(counts[k] for counts in both for k in ("CRITICAL", "HIGH"))
+    severe = (f"High: {SEVERITY['HIGH']} unresolved, {IGNORED_SEVERITY['HIGH']} ignored. Critical: {SEVERITY['CRITICAL']} "
+              f"unresolved, {IGNORED_SEVERITY['CRITICAL']} ignored." if high else "No finding is high or critical.")
+    skipped = sum(counts[k] for counts in both for k in ("LOW", "INFORMATIONAL"))
     scope = (f"Wiz scans the code in the repository, whether or not it is applied. It scanned `{BRANCH}` on {SCAN_TIME}, "
              f"at commit `{SCANNED_COMMIT}`.")
     if CURRENT_COMMIT != SCANNED_COMMIT:
@@ -248,9 +264,11 @@ def story():
     s = [
         title_block(),
         P(
-            f"{RECIPIENT} requires code scanning of infrastructure code. {SENDER} read the open Wiz IaC code-scan findings "
-            f"for `{REPOSITORY}` on {ISSUED} and placed every finding of medium severity or above in one of four fix levels. "
-            f"**{fixable} of the {reported} findings can be fixed** (Levels 1 and 2), and {stay} stay. {severe}"
+            f"{RECIPIENT} requires code scanning of infrastructure code. {SENDER} read the Wiz IaC code-scan findings for "
+            f"`{REPOSITORY}` on {REVISED}: {reported + ignored} of medium severity or above, of which {reported} {are(reported)} "
+            f"unresolved and {ignored} {are(ignored)} ignored in Wiz (section [[ignored]]). Every unresolved finding is placed in one of "
+            f"four fix levels. **{fixable} of the {reported} unresolved findings can be fixed** (Levels 1 and 2), and {stay} "
+            f"stay. {severe}"
             + (f" The {skipped} low and informational findings are out of scope." if skipped else "")
         ),
         P(scope),
@@ -265,6 +283,9 @@ def story():
     if harmless:
         summary.append(f"{harmless} Level 3 findings are harmless in-place changes. Fixing them only lowers the Wiz count, to "
                        f"{stay - harmless} left.")
+    if ignored:
+        summary.append(f"The {ignored} ignored finding{'' if ignored == 1 else 's'} {are(ignored)} not in the counts of findings "
+                       "left.")
     s += section(
         "summary", "Summary",
         table([
@@ -273,6 +294,8 @@ def story():
             ["2", "Forces a new resource, but recommended", str(n2)],
             ["3", "Not necessary", str(n3)],
             ["4", "Not possible or not supported", str(n4)],
+            ["Ignored", "Ignored in Wiz", str(ignored)],
+            ["Total", "Medium severity and above", str(reported + ignored)],
         ], [0.1, 0.42, 0.48]),
         *bullets(summary),
     )
@@ -280,21 +303,14 @@ def story():
     s += level("level-1", "Level 1: in-place update, low risk", ("File", "Change"), LEVEL_1, LEVEL_1_NOTE)
     s += level("level-2", "Level 2: forces a new resource, but recommended", ("File", "Change"), LEVEL_2, LEVEL_2_NOTE)
     # The harmless flag at the end of a Level 3 row feeds the summary and is not a field of the subsection.
-    s += level("level-3", "Level 3: not necessary", ("Change type", "Why it is not needed"), [r[:5] for r in LEVEL_3])
-    s += level("level-4", "Level 4: not possible or not supported", ("Reason",), LEVEL_4)
-
-    s += section(
-        "method", "How the findings were classified",
-        *bullets([
-            f"Counts and file paths come from the Wiz IaC findings for `{REPOSITORY}`, read on {ISSUED}. The open counts by "
-            "severity match the repository analytics in Wiz.",
-            "A finding counts once. A finding in a module is one finding, however many roots call the module.",
-            f"Whether a change is in place or forces a new resource comes from the {PROVIDER} provider documentation, the "
-            "version this repository pins.",
-            SOURCES,
-            "Each rule's Terraform check (`regoCode`) was read where the finding's cause was not clear from the code.",
-        ]),
-    )
+    s += level("level-3", "Level 3: not necessary", ("Affected environment", "Change type", "Why it is not needed"),
+               [r[:5] for r in LEVEL_3])
+    s += level("level-4", "Level 4: not possible or not supported", ("Affected environment", "Change type", "Reason"), LEVEL_4)
+    if IGNORED:
+        s += level("ignored", "Ignored in Wiz", ("Ignore rule", "Reason"), IGNORED,
+                   "Wiz still detects these findings and leaves them out of the unresolved count.")
+    else:
+        s += section("ignored", "Ignored in Wiz", P("No finding of medium severity or above is ignored in Wiz."))
 
     if len(HISTORY) > 1:
         s += section(
@@ -335,6 +351,10 @@ def main():
     expected = SEVERITY["CRITICAL"] + SEVERITY["HIGH"] + SEVERITY["MEDIUM"]
     if placed != expected:
         raise SystemExit(f"the levels hold {placed} findings, but Wiz reports {expected} of medium severity or above")
+    listed = total(IGNORED)
+    expected = IGNORED_SEVERITY["CRITICAL"] + IGNORED_SEVERITY["HIGH"] + IGNORED_SEVERITY["MEDIUM"]
+    if listed != expected:
+        raise SystemExit(f"IGNORED holds {listed} findings, but Wiz reports {expected} ignored of medium severity or above")
 
     doc = ReportDoc(
         args.out,
