@@ -167,6 +167,19 @@ This applies to ALL calculations - totals, percentages, ratios, differences, etc
    ```
 8. **Check the final file** in the intended viewer or its importer. Verify the sheet, headers and expected data rows. Check cached formula values separately and confirm any comment the recipient must see. Report an unavailable viewer check as unverified.
 
+### Recovering a blank or incomplete viewer
+
+Preserve the original file and snapshot it with `load_workbook(path, data_only=False)`, leaving `read_only` false; do not save that workbook. `read_only=True` skips comments and cannot report merged ranges. Include sheet names, used ranges, values, formulas, merged cells, and each comment's cell and text. Missing viewer cells do not prove the workbook is empty.
+
+Choose the recovery from the failure:
+
+- Missing values: undo the last writer or rebuild from the snapshot.
+- Values present but the viewer shows blank: stop using the failed edit path. For a small change with required comments, edit only the necessary OOXML parts and preserve the comment XML, VML drawing, worksheet relationships, and content-type entries.
+- Larger rebuild: use XlsxWriter and call `write_comment` before closing. Do not save an intermediate commented workbook with `openpyxl`.
+- Replace a comment with a visible source cell only when the user accepts that change. Never silently remove comments or add unrequested notes.
+
+After recovery, compare every preserved value and formula and each required comment's cell and text with the snapshot. Then run `share-strings`, package validation, and the intended viewer or its importer. A successful converter, schema check, or LibreOffice render is not a substitute for the viewer check.
+
 ### Creating a workbook with cell comments
 
 Select the XlsxWriter engine and attach each comment before closing the writer. This example places the source note on the header in `A1`.
