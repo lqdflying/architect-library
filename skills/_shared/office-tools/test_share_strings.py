@@ -7,6 +7,7 @@ from lxml import etree
 from openpyxl import Workbook
 from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
+from openpyxl.comments import Comment
 
 import share_strings
 import xsd_validator
@@ -116,6 +117,56 @@ class ShareStringsTests(unittest.TestCase):
             self.assertEqual(workbook["Other"]["A1"].value, "There")
             workbook.close()
 
+    def test_commented_openpyxl_round_trip_preserves_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "comments.xlsx"
+            workbook = Workbook()
+            sheet = workbook.active
+            sheet.title = "Firewall rules"
+            sheet.append(["No", "Source", "Source IP"])
+            sheet.append([1, "AKS node subnet", "172.16.73.0/27"])
+            sheet["A2"].hyperlink = "https://example.com"
+            comments = {
+                "A1": Comment("First source note", "CloudOps"),
+                "B1": Comment("Second source note", "CloudOps"),
+                "C1": Comment("Third source note", "CloudOps"),
+            }
+            for cell, comment in comments.items():
+                sheet[cell].comment = comment
+            workbook.save(path)
+            workbook.close()
+
+            def snapshot():
+                loaded = share_strings_load(path)
+                loaded_sheet = loaded["Firewall rules"]
+                values = list(loaded_sheet.iter_rows(values_only=True))
+                notes = {
+                    cell.coordinate: (cell.comment.text, cell.comment.author)
+                    for row in loaded_sheet.iter_rows()
+                    for cell in row
+                    if cell.comment is not None
+                }
+                loaded.close()
+                return values, notes
+
+            before_values, before_comments = snapshot()
+            result = share_strings.share_strings(path)
+            self.assertEqual(result["status"], "success")
+            self.assertEqual(result["inline_strings"], 0)
+            self.assertEqual(result["converted"], 5)
+            self.assertEqual(snapshot(), (before_values, before_comments))
+
+            edited = share_strings_load(path)
+            edited["Firewall rules"]["B2"] = "Changed source"
+            edited.save(path)
+            edited.close()
+            before_values, before_comments = snapshot()
+            result = share_strings.share_strings(path)
+            self.assertEqual(result["status"], "success")
+            self.assertEqual(result["inline_strings"], 0)
+            self.assertEqual(snapshot(), (before_values, before_comments))
+            self._assert_schema(path)
+
     def _assert_schema(self, path):
         schemas = xsd_validator._get_schemas_dir()
         self.assertIsNotNone(schemas)
@@ -124,11 +175,11 @@ class ShareStringsTests(unittest.TestCase):
             root = Path(directory)
             with zipfile.ZipFile(path) as archive:
                 archive.extractall(root)
-            for relative in (
-                "xl/worksheets/sheet1.xml",
-                "xl/worksheets/sheet2.xml",
-                "xl/sharedStrings.xml",
-            ):
+                sheets = sorted(
+                    name for name in archive.namelist()
+                    if name.startswith("xl/worksheets/sheet") and name.endswith(".xml")
+                )
+            for relative in [*sheets, "xl/sharedStrings.xml"]:
                 document = etree.parse(str(root / relative))
                 self.assertTrue(
                     spreadsheet.validate(document),

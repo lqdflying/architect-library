@@ -163,7 +163,7 @@ See [Installation](#installation) for Copilot / Claude Code / Codex paths, or [d
 | `excalidraw-diagram` | Create Excalidraw architecture diagrams, workflows, system maps, and concept visuals. |
 | `word-document` | Create or edit DOCX architecture documents, HLDs, LLDs, ADRs, design docs, requirements, comments, and tracked changes. |
 | `powerpoint-presentation` | Create or edit PPTX decks; **every delivery requires layout preview** (slide images via LibreOffice + Poppler). |
-| `spreadsheet-document` | Create or edit `.xlsx`. For formulas, run `office_tools.py recalc` to `status: success` and check the cached results. After the last save, `office_tools.py share-strings` must exit 0 with `inline_strings` 0. Check the final sheets, headers and data rows in the intended viewer or its importer, or report that check as unverified. |
+| `spreadsheet-document` | Create or edit `.xlsx`. For formulas, run `office_tools.py recalc` to `status: success` and check the cached results. After the last save, `office_tools.py share-strings` must exit 0 with `inline_strings` 0. Preserve all values, formulas, and required comments during rebuild or blank-viewer recovery. Check the final sheets, headers and data rows in the intended viewer or its importer, or report that check as unverified. |
 | `pdf-document` | Read, create, merge, split, and fill PDFs. |
 | `iac-handoff-pdf` | Write or update the environment handoff PDF that tells a vendor or developer team what an IaC repo provisioned and how to use it. Every rendered page is viewed before delivery. |
 | `verification-before-completion` | Fresh verification evidence before any completion or delivery claim. |
