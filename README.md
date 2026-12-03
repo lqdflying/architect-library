@@ -21,7 +21,7 @@ Run these steps **once** on each computer (or CI image) where you want rendering
 
 | Requirement | Needed for |
 |-------------|------------|
-| Python 3.11+ | Excalidraw renderer, Office toolkit (`uv` installs deps) |
+| Python 3.11+ | Excalidraw renderer, Office toolkit (`uv` installs dependencies including XlsxWriter for new spreadsheets with comments) |
 | [uv](https://docs.astral.sh/uv/) | Installed automatically by `install_deps.sh` if missing |
 | Node.js + npm | `bash scripts/install_deps.sh node` (or included in `install_deps.sh` `all`); offline Excalidraw vendor uses same npm bootstrap pattern |
 | python-docx | Included in `bash scripts/install_deps.sh office` — Word fallback when npm/`docx` unavailable |
@@ -163,7 +163,7 @@ See [Installation](#installation) for Copilot / Claude Code / Codex paths, or [d
 | `excalidraw-diagram` | Create Excalidraw architecture diagrams, workflows, system maps, and concept visuals. |
 | `word-document` | Create or edit DOCX architecture documents, HLDs, LLDs, ADRs, design docs, requirements, comments, and tracked changes. |
 | `powerpoint-presentation` | Create or edit PPTX decks; **every delivery requires layout preview** (slide images via LibreOffice + Poppler). |
-| `spreadsheet-document` | Create or edit `.xlsx`. Use formulas LibreOffice can evaluate; `office_tools.py recalc` must return JSON `status: success` before delivery. Then `office_tools.py share-strings` must exit 0 with `inline_strings` 0. |
+| `spreadsheet-document` | Create or edit `.xlsx`. For formulas, run `office_tools.py recalc` to `status: success` and check the cached results. After the last save, `office_tools.py share-strings` must exit 0 with `inline_strings` 0. Check the final sheets, headers and data rows in the intended viewer or its importer, or report that check as unverified. |
 | `pdf-document` | Read, create, merge, split, and fill PDFs. |
 | `iac-handoff-pdf` | Write or update the environment handoff PDF that tells a vendor or developer team what an IaC repo provisioned and how to use it. Every rendered page is viewed before delivery. |
 | `verification-before-completion` | Fresh verification evidence before any completion or delivery claim. |

@@ -144,7 +144,7 @@ sheet['D20'] = '=AVERAGE(D2:D19)'
 This applies to ALL calculations - totals, percentages, ratios, differences, etc. The spreadsheet should be able to recalculate when source data changes.
 
 ## Common Workflow
-1. **Choose tool**: pandas for data, openpyxl for formulas, formatting, and editing an existing file
+1. **Choose the writer.** Use XlsxWriter for a new workbook with cell comments. Check existing workbooks for comments before selecting an edit path. See the [decision workflow](../SKILL.md#decision-workflow).
 2. **Create/Load**: Create new workbook or load existing file
 3. **Modify**: Add/edit data, formulas, and formatting
 4. **Save**: Write to file
@@ -165,8 +165,22 @@ This applies to ALL calculations - totals, percentages, ratios, differences, etc
    ```bash
    python ../_shared/office-tools/office_tools.py share-strings output.xlsx
    ```
+8. **Check the final file** in the intended viewer or its importer. Verify the sheet, headers and expected data rows. Check cached formula values separately and confirm any comment the recipient must see. Report an unavailable viewer check as unverified.
 
-### Creating new Excel files
+### Creating a workbook with cell comments
+
+Select the XlsxWriter engine and attach each comment before closing the writer. This example places the source note on the header in `A1`.
+
+```python
+import pandas as pd
+
+amounts = pd.DataFrame({"Amount": [1, 2]})
+with pd.ExcelWriter("output.xlsx", engine="xlsxwriter") as writer:
+    amounts.to_excel(writer, sheet_name="Amounts", index=False)
+    writer.sheets["Amounts"].write_comment("A1", "Source: example amounts")
+```
+
+### Creating new Excel files without cell comments
 
 ```python
 # Using openpyxl for formulas and formatting
@@ -196,6 +210,8 @@ wb.save('output.xlsx')
 ```
 
 ### Editing existing Excel files
+
+Use the following openpyxl example for a workbook without cell comments. For a commented template, use a comment-preserving editor or change only the required OOXML parts. For example, when updating a numeric cell, edit its value in the worksheet XML and retain the comment XML, VML drawing and sheet relationship entries. Verify that the original note text and cell addresses survive. Put optional new source notes in visible cells.
 
 ```python
 # Using openpyxl to preserve formulas and formatting
@@ -297,7 +313,8 @@ See **JSON shape** above. `status` is `success` or `errors_found`. `error_summar
 
 ### Library Selection
 - **pandas**: Best for data analysis, bulk operations, and simple data export
-- **openpyxl**: Best for formulas, formatting, and editing an existing file in place. It writes strings as `inlineStr`. Run `share-strings` before delivery so viewers show the text
+- **XlsxWriter** creates new workbooks with [explicit cell comments](#creating-a-workbook-with-cell-comments).
+- **openpyxl** reads existing workbooks and edits files without cell comments. After the last save, run `share-strings` and check the final file in the [intended viewer](../SKILL.md#viewer-compatibility).
 
 ### Working with openpyxl
 - Cell indices are 1-based (row=1, column=1 refers to cell A1)

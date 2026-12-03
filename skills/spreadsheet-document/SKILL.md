@@ -1,6 +1,6 @@
 ---
 name: spreadsheet-document
-description: "Open, create, edit, or analyze spreadsheet files (.xlsx, .xlsm, .xltx, .csv, .tsv). Deliver .xlsx with zero formula errors after office_tools recalc when formulas are used. Before delivery, office_tools.py share-strings must exit 0 so text cells are shared strings. Use formulas LibreOffice can evaluate. Financial models, data cleanup, tabular exports. Install office + office-system for recalc. Do not use when the primary deliverable is Word, PDF, a standalone script, or a Google Sheets API integration."
+description: "Open, create, edit, or analyze spreadsheet files (.xlsx, .xlsm, .xltx, .csv, .tsv). Use the Office environment's XlsxWriter for new workbooks with cell comments. Deliver .xlsx with zero formula errors after office_tools recalc when formulas are used. Run office_tools.py share-strings after the last save. Check the final file in the intended viewer or its importer, or report that check as unverified. Financial models, data cleanup, tabular exports. Install office + office-system for recalc. Do not use when the primary deliverable is Word, PDF, a standalone script, or a Google Sheets API integration."
 ---
 
 # Spreadsheet Creator
@@ -36,14 +36,16 @@ cd ../_shared/office-tools
 uv run python3 office_tools.py --help
 ```
 
-`openpyxl` and `pandas` come from that environment. Do not `pip install` them first.
+The Office environment includes XlsxWriter, openpyxl and pandas.
 
 ## Decision Workflow
 
 | Task | Primary tool |
 |------|--------------|
-| Data analysis, bulk read/write | pandas (`read_excel` / `to_excel`) |
-| Formulas, formatting, multi-sheet edits | openpyxl |
+| Create a new workbook with cell comments | XlsxWriter. For pandas, select `engine="xlsxwriter"` and call `write_comment()` on the worksheet before closing the writer. |
+| Analyze data or export a plain table | pandas (`read_excel` / `to_excel`) |
+| Read an existing workbook, or write a workbook without cell comments | openpyxl |
+| Edit an existing workbook that contains comments | Use a comment-preserving editor or a targeted OOXML edit that preserves the comment and drawing parts and their relationships. |
 | Recalculate formula values | `office_tools.py recalc` (LibreOffice Calc) |
 | Rewrite inline strings for viewers | `office_tools.py share-strings` |
 | Edit XLSX XML directly | `office_tools.py unpack` → edit → `pack` |
@@ -61,7 +63,7 @@ uv run python3 office_tools.py --help
 
 ## Viewer compatibility
 
-`openpyxl` 3.1 writes every string as `inlineStr` and omits `xl/sharedStrings.xml`. The package is schema-valid and LibreOffice shows the text. The VS Code preview and some Excel builds show blank cells. pandas `to_excel` uses openpyxl in this environment, so it does the same.
+`openpyxl` 3.1 writes inline strings. It can also rewrite existing comments when saving an unrelated edit. VS Code Office 4.2.3 can fail to import that comment layout even after `share-strings`. Preserve existing comments when editing a template. When a new source note only needs to be readable, put it in a visible cell. For a requested Excel comment in a new workbook, use the [pandas and XlsxWriter example](references/xlsx-guide.md#creating-a-workbook-with-cell-comments).
 
 After the last save, and after `recalc` when the workbook has formulas, rewrite those cells to shared strings:
 
@@ -74,7 +76,7 @@ The command rewrites the file in place and prints JSON. Delivery requires `statu
 
 An openpyxl save turns shared strings back into `inlineStr`. Run `share-strings` again after that save.
 
-- **`validate` is not viewer compatibility.** A schema-valid package can still open with empty cells. `share-strings` is the check. Confirm the text in the viewer the recipient uses, or inspect a rendered page produced from that exact file.
+- **Check the intended viewer.** LibreOffice saves a new package during `recalc`. After `recalc` and `share-strings`, open the deliverable in the recipient's viewer or load it with that viewer's importer. Verify the expected sheet, headers and data rows. Check cached formula results separately. When the recipient needs to see a comment, check the note text in their viewer. If a check is unavailable, report what you verified and what still needs confirmation.
 - **Do not normalize through LibreOffice.** `soffice --convert-to xlsx` adds `dateCompatibility`, a workbook `ext` element and `xml:space="preserve"` that this validator rejects, and it drops freeze panes. Change the writer instead of re-saving the file.
 
 ## Formulas LibreOffice can verify
@@ -135,7 +137,7 @@ Unless the user says otherwise, or the existing file already does something else
 
 ## Delivery Workflow
 
-1. Choose pandas vs openpyxl per `references/xlsx-guide.md`.
+1. Select the writer using the [decision workflow](#decision-workflow).
 2. Use Excel formulas in cells — do not hardcode Python-calculated values.
 3. Save the workbook.
 4. If the file contains formulas, recalculate:
@@ -149,6 +151,7 @@ uv run python3 office_tools.py recalc output.xlsx
 6. Check 2–3 calculated values against the spec.
 7. Run `share-strings` after the last save. When formulas were recalculated, run it after that `recalc` ([Viewer compatibility](#viewer-compatibility)). `inline_strings` must be 0.
 8. When using unpack/pack, run `validate` on the file from step 7 before delivery.
+9. Check that same file in the intended viewer or its importer. Report package validation and viewer results separately if they differ.
 
 ## Completion discipline
 
@@ -175,3 +178,4 @@ uv run python3 office_tools.py recalc output.xlsx
 4. Match existing conventions when editing a file. New financial models use the color and number rules above.
 5. `share-strings` ran after the last save, and after `recalc` when formulas were recalculated. JSON `status` is `success`, `inline_strings` is 0, and `text_cells` greater than 0 means `shared_string_part` is true ([Viewer compatibility](#viewer-compatibility)).
 6. Mention skipped checks (no LibreOffice Calc, recalc not run, `--force` used on external links).
+7. Verify the expected sheet contents in the intended viewer or its importer, or identify that check as unverified.
