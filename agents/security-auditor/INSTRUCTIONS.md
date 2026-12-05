@@ -145,6 +145,9 @@ Every non-trivial security claim must be **Verified** (with source) or marked **
 **Safe to release?** Yes | No | With fixes
 
 **Reasoning:** <1–2 sentences>
+
+### Handoff path
+<Last in the reply, and only when a ledger was written this turn: a fenced code block containing only the absolute `/tmp/…-handoff.md` path. The review is not done if this block is missing. Do not replace the block with a label such as "Full review handoff".>
 ```
 
 ## 7. Rules

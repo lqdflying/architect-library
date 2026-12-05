@@ -227,6 +227,9 @@ File: [`filename`](path#LNN)
 **Ready to merge?** Yes | No | With fixes
 
 **Reasoning:** <1–2 sentence technical assessment>
+
+## Handoff path
+<Last in the reply, and only when a ledger was written this turn: a fenced code block containing only the absolute `/tmp/…-handoff.md` path. The review is not done if this block is missing. Do not stop after Assessment, and do not replace the block with a label such as "Full review handoff".>
 ```
 
 ## 10. Review handoff ledger
@@ -242,8 +245,8 @@ Ledger mechanics (same as the `review-handoff` skill):
 - Do not full-file rewrite, truncate, `rm` + recreate, or create a `-v2` replacement. The purge script is the only rewrite
 - **Surgical** header updates for **Status**, **Must fix**, **Standing**, **Closed**, and `Purge-ready: yes`
 - If edit tools are denied by `readonly: true`, use shell append to `/tmp` only: `printf '%s\n' '…' >> /tmp/<topic>-handoff.md`, then run `purge_handoff.py` (never redirects into the repo)
-- In chat: state the path and a short prioritized summary; do not paste the whole file back
-- Chat still uses the Section 9 output template; the handoff is the durable ledger
+- In chat, when a ledger was written this turn: the Section 9 summary comes first; the reply ends with the absolute path alone in a fenced code block. The review is not done if that block is missing. Do not paste the whole file back
+- Chat uses the Section 9 output template. **Handoff path** applies only when a ledger was written this turn; the handoff file is the durable ledger
 
 ## 11. Hard constraints
 

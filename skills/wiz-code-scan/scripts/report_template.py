@@ -219,6 +219,10 @@ def are(n):
     return "is" if n == 1 else "are"
 
 
+def findings(n):
+    return f"{n} finding{'' if n == 1 else 's'}"
+
+
 def level(key, title, labels, rows, note=""):
     """Level section: the note, then one numbered subsection per Wiz rule, titled with the rule name.
 
@@ -279,7 +283,8 @@ def story():
 
     level_1 = str(n1) + (f" ({n1 - LEVEL_1_WAITING} now, {LEVEL_1_WAITING} after the prerequisite in section [[level-1]])"
                          if LEVEL_1_WAITING else "")
-    summary = [f"Levels 1 and 2 done: {fixable} fixed, {stay} left.", f"Level 1 only: {n1} fixed, {stay + n2} left."]
+    summary = [f"Projection, to confirm with the next Wiz scan: the Level 1 and Level 2 changes close {findings(fixable)} and "
+               f"leave {findings(stay)}.", f"The Level 1 changes alone close {findings(n1)} and leave {findings(stay + n2)}."]
     if harmless:
         summary.append(f"{harmless} Level 3 findings are harmless in-place changes. Fixing them only lowers the Wiz count, to "
                        f"{stay - harmless} left.")

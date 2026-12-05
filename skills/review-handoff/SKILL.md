@@ -7,7 +7,8 @@ description: >-
   to fix, triage, or reconcile it. Do not use on any other task. Creates or
   appends /tmp/<topic>-handoff.md, then purges closed rounds into
   /tmp/<topic>-handoff-archive.md. Done when that ledger is created or
-  appended this turn and chat gives the path plus a short summary. Not a
+  appended this turn and the reply ends with the absolute path alone in a
+  fenced code block. A review that omits that block is not done. Not a
   one-shot continuation file.
 ---
 
@@ -42,7 +43,7 @@ Handoff markdown lives under `/tmp`, not in the repo, unless the user asks to co
 - Across sessions: a new `/tmp` file is OK for a new review topic. The prior active file stays until **RECONCILED**. Its archive stays on disk and is not read on an ordinary turn.
 - While any **FIX** items are open, keep appending to the same path.
 
-In chat: state the path, then a short prioritized summary. Do not paste the file back.
+In chat, after the ledger is written, put the short prioritized summary first. End the reply with the absolute path alone in a fenced code block, so the user can copy it without asking. The reply is not done until that block is present. A heading or sentence that only names the handoff, such as "Full review handoff", does not replace the block. Do not paste the file back.
 
 When a handoff is required, a chat-only review without a ledger update is not done. Other turns do not create or append a ledger.
 
@@ -154,6 +155,8 @@ Then (in the first create, and again inside each appended round as needed):
 
 On every review turn, **append** a labeled round (for example `## Round — <date or commit>`), then purge closed rounds. Do not rewrite the file any other way.
 
+End that same reply with the absolute ledger path alone in a fenced code block. The review is not done if the block is missing.
+
 Do not create `.patch` files, run `git format-patch`, or commit the `/tmp` handoff unless the user asks.
 
 ## Fixer
@@ -201,4 +204,5 @@ When the user asks to review after another model fixed **FIX** items:
    - If any **FIX** remains: heading **Remaining FIX** with numbered items.
    - If none: heading **All reconciled**.
    - Always add **Deferred / workflow** (non-blocking).
+   - End with the absolute ledger path alone in a fenced code block.
 5. Implementation turn fixes only **FIX** items unless the user overrides.
