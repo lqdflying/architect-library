@@ -7,7 +7,8 @@
 
 Usage: uv run --script scripts/build_<env>_handoff.py docs/<project>-<env>-handoff.pdf [--diagram design-docs/<topology>.png]
 
-The handoff text lives in this script. To issue a new version, change the text, add an entry at the top of HISTORY, then rebuild.
+The handoff text lives in this script: change the text, then rebuild. Add an entry at the top of HISTORY only when the
+reader already has the current version.
 The title-block logo is pil-logo.png next to this script. Never put a secret value in the handoff.
 
 Text helpers escape XML. Write `name` for a monospace identifier, **text** for bold, [[key]] for the linked number of the
@@ -253,6 +254,7 @@ def story():
             "over: <every topic below, in section order>. <Environments not provisioned yet.> Secret values are not included."
         ),
         P("**Not ready yet:** <item>, <item>. See section [[not-ready]]."),
+        P(f"**Outside {SENDER} scope:** <item> (<team>), <item> (<team>). See section [[other-teams]]."),
     ]
 
     if len(HISTORY) > 1:
@@ -360,8 +362,8 @@ def story():
 
     s += section(
         "secrets", "Secrets",
-        note_box("To add or change any secret in `<vault>`, submit a <request type> to <team>.", [
-            "<team> enters the value.",
+        note_box(f"To add or change any secret in `<vault>`, submit the <request type> `<catalog name>` to {SENDER}.", [
+            f"{SENDER} enters the value.",
         ]),
         P("<Who supplies the values and who enters them.> Values are only in the vault. They are not in this document."),
         table([
@@ -391,7 +393,15 @@ def story():
 
     s += section(
         "not-ready", "What is not ready yet",
-        *bullets(["<Item>. Until <team> confirms it, <effect on the reader>."]),
+        *bullets([f"<Item>. Until {SENDER} applies it, <effect on the reader>."]),
+    )
+
+    s += section(
+        "other-teams", f"Tasks outside {SENDER} scope",
+        *bullets([
+            "<Item> belongs to the <team> team. Request it from <team>. Until <team> delivers it, <effect on the reader, "
+            "and what to do meanwhile>.",
+        ]),
     )
 
     s += section(

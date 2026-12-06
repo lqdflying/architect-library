@@ -4,12 +4,13 @@ Reference for `iac-handoff-pdf`. A handoff tells one reader, usually an applicat
 
 ## Section catalog
 
-`section()` numbers the sections in the order of its calls. Order them in the reader's work order: what exists, how to reach it, who they are, then each task they perform, then what is missing and whom to ask. Keep a section only when the environment has something for it.
+`section()` numbers the sections in the order of its calls. Order them in the reader's work order: what exists, how to reach it, who they are, then each task they perform, then what is missing, what other teams own, and whom to ask. Keep a section only when the environment has something for it.
 
 | Section | Keep when | Content |
 |---------|-----------|---------|
 | Title block | Always | The PIL logo on the left. On the right: title `<PROJECT ENV> Infrastructure Handoff`, subtitle `<scope> · <sender> to <recipient> · <region>`, version line `Version N · <date>`. Then one paragraph: provisioned and verified on `<date>`, every topic in section order, which environments are not provisioned yet, and `Secret values are not included.` |
 | Not ready yet line | "What is not ready yet" has an item | One line under the opening paragraph, so the reader sees it on the first page: `**Not ready yet:** <item>, <item>. See section [[not-ready]].` It names every item of that section and nothing else. |
+| Outside scope line | "Tasks outside <sender> scope" has an item | One line under the opening paragraph: `**Outside <sender> scope:** <item> (<team>), <item> (<team>). See section [[other-teams]].` It names every item of that section with its owning team and nothing else. |
 | New in version N | Every version after 1.0 | `**New in version N**, applied on <date>:` followed by one bullet per change since the previous version, each with the section it touches: `A Windows VM, <name> at <ip>, is provisioned. See section [[vm]].` The template prints the newest `HISTORY` entry. |
 | Before you start | The reader must request access before anything works | Amber note box headed `Before you start`, on the first page. One numbered item per question that applies under "Before you start items". |
 | Environment | Always | Item / Value table: subscription, tenant ID, region, resource group, and the jump host or entry address the reader uses. |
@@ -19,14 +20,15 @@ Reference for `iac-handoff-pdf`. A handoff tells one reader, usually an applicat
 | Sign in and check access | People sign in to a jump host, portal, or cluster | Ordered steps, a copy-ready command block, then `What <account> can do:` with one bullet per allowed action and one for what it cannot do. |
 | Task sections | One per task the reader performs | Publish the application, read secrets, connect to a database, pull images, store files, deploy. Each follows the task pattern below. |
 | Guardrails | A policy denies requests | Object / Rule table: what is denied, on which operation, and what to use instead. Existing objects keep running. |
-| Secrets | The application reads secrets | When the reader cannot write the vault, open with a callout that names the request path: `To add or change any secret in <vault>, submit a <request type> to <team>.` Then Secret name / Purpose / Readable by / Status (`Entered`, `Waiting for your value`, `Not created`). Who supplies each value and who enters it. The reference format or client call that reads it. Never a value. |
+| Secrets | The application reads secrets | When the reader cannot write the vault, open with a callout that names the request path: `To add or change any secret in <vault>, submit the <request type> <catalog name> to <sender>.` Then Secret name / Purpose / Readable by / Status (`Entered`, `Waiting for your value`, `Not created`). Who supplies each value and who enters it. The reference format or client call that reads it. Never a value. |
 | Settings you own | IaC sets values once and then ignores changes | Which settings the reader owns, which properties IaC manages (`the next apply reverts the change`), and what to restore if the resource is recreated. |
 | Cutover or first deployment | A change needs coordination | Numbered steps that name who acts in each step and what confirms it. Then the rollback and the window it stays available. |
-| What is not ready yet | Anything designed is not applied | One bullet per item: what is missing, who confirms it, and the effect on the reader until then (`connections time out`). |
+| What is not ready yet | Something the sender provisions is designed but not applied | One bullet per item: what is missing, and the effect on the reader until the sender applies it (`connections time out`). Only work the sender still delivers goes here. |
+| Tasks outside <sender> scope | Another team owns something the reader needs | One bullet per item: `<Item> belongs to the <team> team. Request it from <team>.` Then the effect on the reader until that team delivers it, and what the reader does meanwhile. The sender is not the actor in these bullets. |
 | What this document does not include | Always | The secrets, admin credentials, and permissions that are withheld. Then `Reply to <sender> if <A>, <B>, or <C> fails`, listing each failure point the document describes. |
 | Whom to contact | More than one team owns something the reader needs | Need / Team table. |
 | Version history | Every version after 1.0 | Last numbered section. Version / Date / Changes table, newest first, printed from `HISTORY`. A reader who skipped a version finds its changes here. |
-| Appendix: topology | The repo has a topology diagram | Landscape page, the existing PNG, one caption line naming the environment the addresses belong to. |
+| Appendix: topology | The repo has a topology diagram | Last page: landscape, the existing PNG, one caption line naming the environment the addresses belong to. The diagram meets the appendix rule under "Writing rules". |
 
 ## Before you start items
 
@@ -54,7 +56,12 @@ Each task section has four parts, in this order:
 
 ## Writing rules
 
-- Every value comes from applied state. Sources, in order: the environment roots and their outputs, the apply guide, the design document, then a live query. A value designed but not applied goes to "What is not ready yet", not to "Provisioned resources".
+- Every value comes from applied state. Sources, in order: the environment roots and their outputs, the apply guide, the design document, then a live query. A resource of this IaC that is designed but not applied goes to "What is not ready yet", not to "Provisioned resources".
+- Establish the current state before you write `pending`, `not confirmed`, `not open` or `not ready`. Query the live object when the infrastructure already exists, including shared platform infrastructure such as a shared cluster's ingress address. Ask the user for the state of a prerequisite another team delivers, such as a firewall rule. Do not carry a status over from the design or an earlier draft.
+- A task another team owns goes under "Tasks outside <sender> scope", not under "What is not ready yet". Name the owning team and tell the reader to request it there. Do not describe that team's request forms, process or rules, and do not write that the sender sets it up.
+- On shared infrastructure, say that it is shared and that the reader's access ends at its own namespace or resource group. Every command and check targets the reader's own resources, or a shared object the reader must use, such as a shared gateway or the central registry. Do not name another application's namespace or resources, and do not write a check against them, even to prove a denial.
+- When the handoff tells the reader to submit a request to the sender, name the request exactly as the sender's catalog lists it: `Submit the <request type> <catalog name> to <sender>.` Ask the user for a name you do not have. Do not guess one, and do not leave a bare "submit a <request type>".
+- The appendix diagram shows the handed-over environment only: its resource names and its private endpoint addresses, with no `{env}` placeholder, no other environment's values and no "design only" label. When the repo's diagram does not, say what is wrong and ask the user whether to redraw it for that environment. Do not attach it unchanged, and do not leave the appendix out without saying so.
 - Use the exact resource name every time. No shortened names, no "the database" when two databases exist.
 - Give an address with its port and protocol: `172.16.62.4, TCP 443`.
 - One fact per sentence. Active voice. Present tense for what exists.
@@ -72,7 +79,7 @@ Each task section has four parts, in this order:
 
 ## Versioning
 
-- Version 1.0 is the first handoff. Each content change adds one entry at the top of `HISTORY`: the version (1.1, 1.2, and so on), the date, and one line per change with the section it touches. The template reads the version, the revision date, and the date of version 1.0 from `HISTORY`, and the footer shows both dates.
+- The version counts what the reader has received. Version 1.0 is the first handoff the reader receives, and each later send is the next version (1.1, 1.2, and so on). An edit to a version that has not gone to the reader stays in that version and adds no `HISTORY` entry. `HISTORY` holds one entry per version the reader received, plus the one being prepared. Ask the user when you do not know whether the current version has been sent. Each entry has the version, the date, and one line per change with the section it touches. The template reads the version, the revision date, and the date of version 1.0 from `HISTORY`, and the footer shows both dates.
 - Every version after 1.0 starts with "New in version N" and ends with "Version history". Keep every earlier entry. When an earlier entry links to a section that no longer exists, remove that link.
 - Send the handoff after the apply that creates what it describes. If it goes out before an apply, that item belongs in "What is not ready yet".
 - Rebuild the PDF and commit it together with the generator and `scripts/pil-logo.png`. The commit message lists the content changes, for example `Update the <PROJECT ENV> handoff to version 1.4` followed by one line per changed section.
@@ -119,5 +126,5 @@ pdftoppm -r 80 -png <pdf> <scratch-dir>/page
 - `pdfinfo`: Title and Subject show the new version.
 - The secret scan prints nothing. A hit is a stop: remove the value, rebuild, rescan.
 - The placeholder scan lists every `<...>` left in the text. Each one must be a value the reader chooses, such as `<tag>`. Template placeholders like `<team>` mean the handoff is unfinished.
-- View every rendered page: header and footer on each page, the "Not ready yet" line and the "Before you start" box on page 1, no clipped table cell or code line, no heading alone at a page bottom, appendix readable.
-- Compare each name, address, and port in the Environment, Provisioned resources, and host name tables against its source once more.
+- View every rendered page: header and footer on each page; on page 1, the "Not ready yet" line, the "Outside <sender> scope" line and the "Before you start" box, each when the handoff keeps it; no clipped table cell or code line, no heading alone at a page bottom, appendix readable.
+- Compare each name, address, and port in the Environment, Provisioned resources, and host name tables against its source once more. Compare each name and address on the appendix diagram with those tables.

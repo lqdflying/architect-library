@@ -5,7 +5,7 @@ description: Write or update an environment handoff PDF that tells an applicatio
 
 # IaC Handoff PDF
 
-Write the handoff a platform team sends once an environment is applied. The reader cannot see the IaC repository. The handoff gives exact names, addresses, identities, copy-ready commands, the check for each task, and what is withheld or not ready yet.
+Write the handoff a platform team sends once an environment is applied. The reader cannot see the IaC repository. The handoff gives exact names, addresses, identities, copy-ready commands, the check for each task, what is withheld or not ready yet, and which tasks other teams own.
 
 **REQUIRED SUB-SKILL:** `verification-before-completion` before you claim the PDF is delivered.
 
@@ -27,13 +27,13 @@ For other PDF work (merge, extract, forms), use `pdf-document`. Change the topol
 
 ## Workflow
 
-1. **Scope.** Confirm the environment, the reader, the sender, and the version. If the repo already has a handoff PDF and generator for that environment, this is an update: read both and add the new version at the top of `HISTORY`.
-2. **Gather facts from applied state.** Read the environment roots, their outputs, the apply guide, and the design document. Query live values that the repo does not record (read-only `terraform output`, `terraform state show`, `az ... show`). Do not run `plan` or `apply` for the handoff. List each value you will state with its source. Designed but unapplied items go to "What is not ready yet".
+1. **Scope.** Confirm the environment, the reader, the sender, and the version. If the repo already has a handoff PDF and generator for that environment, this is an update: read both, and ask whether the current version has gone to the reader. If it has, add the next version at the top of `HISTORY`. If it has not, the change goes into that version and adds no entry.
+2. **Gather facts from applied state.** Read the environment roots, their outputs, the apply guide, and the design document. Query live values that the repo does not record (read-only `terraform output`, `terraform state show`, `az ... show`). Do not run `plan` or `apply` for the handoff. List each value you will state with its source. Before you call anything pending or not confirmed, query it when it already exists, including shared platform infrastructure, or ask the user for its current state. Designed but unapplied items the sender delivers go to "What is not ready yet". A task another team owns goes to "Tasks outside <sender> scope".
 3. **Pick sections.** Walk the catalog in `references/handoff-guide.md`. Keep a section only when the environment has something for it. Order tasks the way the reader performs them.
-4. **Write the generator.** Copy `<skill-root>/scripts/handoff_template.py` to `scripts/build_<env>_handoff.py` and `<skill-root>/scripts/pil-logo.png` to `scripts/pil-logo.png` in the IaC repo, or edit the existing generator. Set `PROJECT_ENV`, `SCOPE`, `REGION`, `SENDER`, `RECIPIENT`, `AUDIENCE`, and `HISTORY`. Replace every placeholder section with real content, following the task pattern. Delete the `section()` calls you did not keep: numbers and `[[key]]` references follow. An existing generator without `HISTORY` and `section(key, title, ...)` predates this template: move its text into a fresh copy, and fill the earlier `HISTORY` entries from its git log.
-5. **Build.** `uv run --script scripts/build_<env>_handoff.py docs/<project>-<env>-<audience>-handoff.pdf`, adding `--diagram design-docs/<topology>.png` when the repo has a topology PNG. Keep an existing PDF file name.
+4. **Write the generator.** Copy `<skill-root>/scripts/handoff_template.py` to `scripts/build_<env>_handoff.py` and `<skill-root>/scripts/pil-logo.png` to `scripts/pil-logo.png` in the IaC repo, or edit the existing generator. Set `PROJECT_ENV`, `SCOPE`, `REGION`, `SENDER`, `RECIPIENT`, `AUDIENCE`, and `HISTORY`. Replace every placeholder section with real content, following the task pattern. Delete the `section()` calls you did not keep, and the first-page line that links to a deleted section: numbers and `[[key]]` references follow. An existing generator without `HISTORY` and `section(key, title, ...)` predates this template: move its text into a fresh copy, and fill the `HISTORY` entries of the versions the reader received from its git log.
+5. **Build.** `uv run --script scripts/build_<env>_handoff.py docs/<project>-<env>-<audience>-handoff.pdf`, adding `--diagram design-docs/<topology>.png` when the repo has a topology PNG. Check that PNG against the appendix rule in the guide first. Keep an existing PDF file name.
 6. **Verify.** Run the commands under "Verification commands" in the guide: metadata, secret scan, placeholder scan, render each page, view each PNG. Fix and rebuild until all pass.
-7. **Deliver.** Report the PDF path, the version, the page count, and the open items from "What is not ready yet". Commit the generator, `scripts/pil-logo.png`, and the PDF together only after the user confirms. `git add -n` must list all three; force-add one the IaC repo ignores (`*.png`, `*.pdf`) with `git add -f`. The commit message lists the content changes.
+7. **Deliver.** Report the PDF path, the version, the page count, and the items in "What is not ready yet" and "Tasks outside <sender> scope". Commit the generator, `scripts/pil-logo.png`, and the PDF together only after the user confirms. `git add -n` must list all three; force-add one the IaC repo ignores (`*.png`, `*.pdf`) with `git add -f`. The commit message lists the content changes.
 
 ## Rules that are easy to skip
 
@@ -48,7 +48,14 @@ For other PDF work (merge, extract, forms), use `pdf-document`. Change the topol
 | Edit the PDF directly | Edit the generator and rebuild |
 | Add a questions section | Send open questions in a separate message; the handoff states what exists |
 | Type a section number in the text | Write `[[key]]`; the template prints the number as a link and fails the build on a key that matches no section |
-| Leave a missing item for the last pages | Repeat it in the "Not ready yet" line on the first page |
+| Leave a missing item or another team's task for the last pages | Repeat it in the "Not ready yet" or "Outside <sender> scope" line on the first page |
+| List another team's task as not ready, or write that the sender sets it up | Put it under "Tasks outside <sender> scope", name the owning team, and tell the reader to request it there |
+| Describe another team's request form, process or rules | Name the owning team and what to request from it, and stop there |
+| Carry "pending" or "not confirmed" over from the design or an earlier draft | Query the live object, or ask the user for the current state |
+| Name another application's namespace or resources, or test access to them | Target the reader's own resources and the shared objects the reader must use |
+| Name a request to the sender by its type alone, such as "submit a service request" | Give the request's exact catalog name; ask the user when you do not have it |
+| Attach a diagram with `{env}` placeholders or several environments | Ask the user whether to redraw it for the handed-over environment |
+| Add a version for an edit made before the first send | Stay on version 1.0 until the reader has received it |
 | Bold a request the reader must make to another team, or an action they lack permission for | One `note_box` at the top of that section, with the rule as its heading. Steps, checks and plain facts stay in body text |
 
 ## Delivery Checklist
@@ -57,5 +64,5 @@ For other PDF work (merge, extract, forms), use `pdf-document`. Change the topol
 2. `pdfinfo` Title and Subject show the new version.
 3. Secret scan prints nothing.
 4. Placeholder scan shows only values the reader chooses.
-5. Every rendered page viewed: logo and title block, the "Not ready yet" line and "Before you start" box on page 1, header and footer, tables, code blocks, no orphan heading or lead-in line, appendix readable.
+5. Every rendered page viewed: logo and title block; on page 1, the "Not ready yet" line, the "Outside <sender> scope" line and the "Before you start" box, each when the handoff keeps it; header and footer, tables, code blocks, no orphan heading or lead-in line, appendix readable and showing the handed-over environment.
 6. Every name, address, and port in the Environment, Provisioned resources, and host name tables traced to applied IaC or a live query.
