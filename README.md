@@ -176,7 +176,7 @@ See [Installation](#installation) for Copilot / Claude Code / Codex paths, or [d
 | `context7-docs` | Fetch current library/framework documentation via Context7 MCP instead of training data. Editor variants use correct MCP server name (`user-context7` in Cursor, `context7` in Copilot). |
 | `notion-mcp-ops` | Notion MCP operations — fetch-before-write, CRUD, formatting (callouts/tables), failure avoidance. Editor variants: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot. |
 | `wiz-code-scan` | Wiz IaC code-scan findings and four fix levels. Editor variants: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex. |
-| `box-images` | Bring up a disposable test container or pod from the public toolbox images `lqdflying/osbox` (general network troubleshooting) and `lqdflying/azurebox` (Azure service integration, AKS workload identity). |
+| `box-images` | Only when the user asks to run a test in a disposable container or pod: `lqdflying/osbox` (general network troubleshooting) or `lqdflying/azurebox` (Azure service integration, AKS workload identity). |
 | `azure-iac-diagram` | Draw the architecture diagram of an Azure IaC project in one fixed layout and style. Builds on `excalidraw-diagram`. |
 | `_shared` | Shared principles and Office tooling for Word, PowerPoint, and spreadsheet skills. **Must** be a sibling of those skills. |
 
