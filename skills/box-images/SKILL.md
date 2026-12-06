@@ -3,11 +3,13 @@ name: box-images
 description: >-
   Bring up a disposable test container or pod from the public toolbox images
   lqdflying/osbox (general network troubleshooting) and lqdflying/azurebox
-  (Azure service integration, built on osbox). Use when a task needs a test
-  environment to check connectivity, DNS, TLS, packet flow, or firewall
-  behavior, or to try Azure identity, RBAC, Blob Storage, Key Vault, Event
+  (Azure service integration, built on osbox). Use only when the user asks to
+  run a test in a container or pod: connectivity, DNS, TLS, packet flow, or
+  firewall behavior, or Azure identity, RBAC, Blob Storage, Key Vault, Event
   Hubs, or PostgreSQL from inside a network, including as an AKS pod with
-  workload identity. Use instead of building a test image or installing tools
+  workload identity. Do not use on any other task: not to confirm a fact for
+  a document, handoff, review, or plan, and not to suggest a check the user
+  did not ask for. Use instead of building a test image or installing tools
   on a node. Done when the container or pod runs the latest tag, the
   requested check ran inside it and its outcome is reported,
   port 22 has no Service, Ingress, or host port and is published only on
@@ -48,17 +50,18 @@ Pick `osbox` unless the check needs the Azure CLI, a PostgreSQL client, or an En
 
 ## Workflow
 
-1. Pick the image from the table and read its reference.
-2. Read the image overview when you need its full manifest or code samples. Ready to paste after you replace `<image>` with `osbox` or `azurebox`:
+1. Confirm that this session can reach the runtime the request names. For a Docker container, run `docker info`. For a pod, run `kubectl auth can-i create pods`, adding `-n <namespace>` when the pod goes outside the current namespace. If that command fails or prints `no`, stop and say which command failed.
+2. Pick the image from the table and read its reference.
+3. Read the image overview when you need its full manifest or code samples. Ready to paste after you replace `<image>` with `osbox` or `azurebox`:
 
    ```bash
    curl -fsS "https://hub.docker.com/v2/repositories/lqdflying/<image>/" | jq -r .full_description
    ```
 
-3. Start the container or pod with the launch commands in the reference. Use `lqdflying/<image>:latest`.
-4. Open a shell with `docker exec -it <name> bash` or `kubectl exec -it <pod> -- bash` and run the check.
-5. Report the command and its outcome.
-6. Remove the container or pod, or tell the user it is still running.
+4. Start the container or pod with the launch commands in the reference. Use `lqdflying/<image>:latest`.
+5. Open a shell with `docker exec -it <name> bash` or `kubectl exec -it <pod> -- bash` and run the check.
+6. Report the command and its outcome.
+7. Remove the container or pod, or tell the user it is still running.
 
 ## Limits
 

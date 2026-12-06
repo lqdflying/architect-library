@@ -64,7 +64,7 @@ A shared skill is one `SKILL.md` in `SKILL_BUNDLE`, copied to Cursor, Copilot, C
 | `context7-docs` | Cursor + Copilot + Codex (editor variants) | Fetch current library/framework documentation via Context7 MCP instead of training data; editor variants use correct MCP server name |
 | `notion-mcp-ops` | Cursor + Copilot + Codex (editor variants) | Notion MCP CRUD and formatting; fetch-before-write; failure-mode avoidance; editor variants use correct MCP server name (`plugin-notion-workspace-notion` in Cursor, `notion` in Copilot; Codex discovers the available tool names) |
 | `wiz-code-scan` | All four editors (editor variants in `SKILL_BUNDLE`) | Wiz IaC code-scan findings and four fix levels. Calls differ: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex |
-| `box-images` | Shared skill | If a disposable test container or pod is needed for network troubleshooting (`lqdflying/osbox`) or Azure service integration (`lqdflying/azurebox`) |
+| `box-images` | Shared skill | If the user asks to run a test in a disposable container or pod: network troubleshooting (`lqdflying/osbox`) or Azure service integration (`lqdflying/azurebox`) |
 | `azure-iac-diagram` | Shared skill | If an architecture diagram of an Azure IaC or landing-zone project is needed, or one must match the other project diagrams. Loads `excalidraw-diagram` as its base |
 | `_shared` | Support files (not a standalone skill) | **Yes** whenever Word, PowerPoint, or spreadsheet skills are installed |
 
