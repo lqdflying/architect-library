@@ -34,7 +34,7 @@ The reader's eye runs left to right along one line: users, edge, compute, firewa
 | Title | 40 | 24 | | One line |
 | Subtitle | 40 | 72 | Two lines at most | Status and scope |
 | Legend | 1900 | 24 | One line per route family, 22 apart | Colored text, no boxes |
-| Shared-platform band | 40 | 140 | 2430 x 230 | Title at (65, 154). Icons at y 232, x 120, 700, 1330, 1900. Caption 84 right of each icon at y 224 |
+| Shared-platform band | 40 | 140 | 2430 x 230 | Title at (65, 154). Icons at y 232, x 120, 700, 1330, 1900 for four items ([other counts](#band-item-spacing)). Caption 84 right of each icon at y 224 |
 | Dependency lanes | | 380 to 430 | | Horizontal runs of the dashed arrows at y 390 and y 405 |
 | Entry column | 20 to 270 | | | User ellipse at (57, 815), 174 x 76. Edge icon at (112, ingress row - 32). Monitoring icon below the edge caption |
 | Compute region | 350 | 440 | 650 wide | Title at (375, 458). Subnet boxes at x 375, 600 wide |
@@ -48,6 +48,12 @@ The reader's eye runs left to right along one line: users, edge, compute, firewa
 Icon sizes: 64 for services, compute, edge, firewall, and band items. 48 for private endpoints.
 
 Without a central AI service, the external band is 2430 wide with four item slots at x 100, 700, 1330, 1880. Without external systems, the Central AI service box keeps its place and the band is dropped.
+
+### Band Item Spacing
+
+The slot positions above are for a full band: four items in the shared-platform band, four in the 2430-wide external band, three in the 1360-wide external band. Each band keeps its own list. With any other number of items, spread them across the band. An item runs from the left edge of its icon or box to the right edge of its caption. Put the first item 20 inside the left edge of the band and end the last item 20 inside the right edge, with equal gaps between items. If the gap would be under 20, narrow the captions until it is 20. Center a single item in the band. A spread or centered item may then move up to 40 in x when the move removes the horizontal segment of its arrow and leaves every gap and edge inset at 20 or more.
+
+When an item is added or removed, re-space the items that remain and re-route their arrows. Do not leave the freed slot empty.
 
 ### Rows
 
