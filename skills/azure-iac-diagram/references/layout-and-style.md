@@ -40,8 +40,9 @@ The reader's eye runs left to right along one line: users, edge, compute, firewa
 | Compute region | 350 | 440 | 650 wide | Title at (375, 458). Subnet boxes at x 375, 600 wide |
 | Firewall node | 1090 | ingress row - 32 | 64 icon | Caption above, centered on the icon |
 | Trunk | 1260 | | | The vertical run every endpoint arrow shares |
-| Endpoint subnets | 1450 | from 495 | 310 wide | VNet label 32 above the first box of each VNet. Endpoint icon at x 1475 |
-| Project PaaS box | 1820 | 440 | 650 wide | Header at (1840, 454), three lines. Service icon at x 1850, caption at x 1935 |
+| Endpoint subnets | 1450 | from 495 | 310 wide | VNet label 32 above the first box of each VNet. Endpoint icon at x 1475. Below an App Service or Functions block the column restarts 55 below the PaaS box top |
+| App Service or Functions block | 1430 | 440 | 970 wide | Only when the project has such apps. See [App Service Or Functions Block](#app-service-or-functions-block) |
+| Project PaaS box | 1820 | 440, or 20 below the App Service or Functions block | 650 wide | Header at x 1840, 14 below the top edge, three lines. Service icon at x 1850, caption at x 1935 |
 | External band | 40 | 70 below the lower of the lowest box bottom and the identities block (icon and caption) | 1360 x 240 | Title 14 below the top edge. Three item slots at x 80, 560, 960, icons 92 below the top edge. Caption 84 right of an icon. A boxed item is 170 x 68 with its caption 16 right of the box |
 | Central AI service box | 1450 | same top as the external band | 1020 x 330 | See [Central AI Service Box](#central-ai-service-box) |
 
@@ -65,7 +66,7 @@ An endpoint and its service share one row. Place the endpoint rows first.
 | Next row in the same box | + 131 |
 | Subnet box bottom | Last row center + 94 |
 | Next subnet box, same VNet | 20 below the previous box |
-| Next subnet box, new VNet | 55 below, with the VNet label in the gap |
+| Next subnet box, new VNet | 55 below, with the VNet label in the gap. Below an App Service or Functions block: 55 below the PaaS box top, not below the integration subnet box |
 | Subnet header | (box x + 18, box top + 12), two lines: subnet name, CIDR |
 | Endpoint icon | (1475, row - 24) |
 | Endpoint caption | (1468, row + 34), two lines |
@@ -116,9 +117,30 @@ The endpoint address and subnet come from a live read or the owning team's desig
 
 ### Other Compute
 
-- **App Service or Functions.** The region holds the VNet integration subnet box with the plan and the apps. Each app's inbound private endpoint is a row at the top of the endpoint column, and the edge arrow ends on that endpoint, not on the app.
+- **App Service or Functions.** The apps are not in the region. Draw them once, in their own block at the top of the endpoint column: see [App Service Or Functions Block](#app-service-or-functions-block).
 - **Virtual machine.** The VM icon sits in its subnet box inside the region. Its caption carries the hostname, static address, size, and image.
 - **No Kubernetes.** Drop the API subnet box and move the remaining boxes up.
+
+### App Service Or Functions Block
+
+An app has two network sides: an inbound private endpoint in one subnet and outbound VNet integration through another. Draw the apps once, between those two subnets, in a block of their own. Do not draw the plan as a second node, and do not put the apps in the PaaS box, which would separate them from their subnets. Offsets from the block origin (1430, 440). The block is 970 x 421 with one inbound row. Several apps share the one icon and the one inbound row: the captions carry the count and the name range.
+
+| Element | Offset | Notes |
+|---|---|---|
+| Header | (410, 14) | Three lines, PaaS header style |
+| VNet label | (20, 23) | The VNet of both subnets |
+| Inbound endpoint subnet box | (20, 55), 310 x 182 | A standard endpoint row at block top + 143. Port label `Inbound \| HTTPS 443` |
+| App icon and caption | (420, 111), caption (505, 103) | On the inbound row. Service caption, four lines |
+| Integration subnet box | (20, 257), 310 x 148 | No icon. Header at (38, 269). Row text `Outbound VNet integration` at (38, 325). Delegation at (38, 363) |
+| Outbound row | Block top + 335 | The row both outbound arrows run on |
+| Plan lines | (505, outbound row - 10 for each line) | `Runs on plan <plan name>`, then the instance settings. A pending SKU or quota is the last line, in amber |
+| Block bottom | Integration subnet box bottom + 16 | |
+
+- **Inbound.** One green arrow from the endpoint icon to the app icon on the inbound row. An arrow that reaches the apps, such as a deploy runner's, ends on the endpoint icon, not on the app. The edge arrow stays on the ingress row. The firewall fan-out has no arrow to this endpoint unless the design names a caller that comes through the firewall.
+- **Outbound.** One navy arrow from the bottom of the app icon down to the outbound row, then left to the right edge of the integration subnet box. A second navy arrow leaves the left edge of that box on the same row, runs left to x 1276, down to 20 above the ingress row, and left into the right side of the firewall icon. Its label, `Function outbound` or `App outbound`, sits above the horizontal run, left of the block.
+- **A caller through the firewall.** Its arrow leaves the right side of the firewall icon above the outbound arrow and turns up at the trunk to the inbound row. It does not start on the ingress row, where the outbound arrow would cross it.
+- **Shared-platform dependencies.** The block's own dashed arrow, such as telemetry to the private link scope, leaves its top edge. The inbound subnet box keeps its dashed arrow, such as endpoint zone groups: it leaves that box's top edge right of the VNet label and crosses the block's top edge. The PaaS box's dashed arrow leaves the PaaS top edge at x 2435, runs up the right of the block, and folds in the lane at y 405.
+- **Below the block.** The PaaS box starts 20 below the block. The next VNet label is 23 below the PaaS top and its first subnet box 55 below, the same offsets as at the top of the column. With one inbound row, the first endpoint row below the block lands on the default ingress row, so its firewall arrow is straight.
 
 ## Style Tokens
 
@@ -133,12 +155,12 @@ All text is `fontFamily: 3`. All shapes are `roughness: 0`, `opacity: 100`, shar
 | VNet label | 16px, `#1e40af` |
 | Subnet header, endpoint caption, secondary note | 16px, `#64748b` |
 | Service, compute, and band item caption | 16px, `#374151` |
-| PaaS box header | 16px, `#047857` |
+| PaaS box header, App Service or Functions block header | 16px, `#047857` |
 | Port label | 16px, `#047857` |
 | Pending text | 16px, `#b45309` |
 | Compute region boundary | `#1e3a5f`, solid, width 2, no fill |
 | Subnet box | `#3b82f6`, dashed, width 1, no fill |
-| Project PaaS box | `#047857`, solid, width 2, no fill |
+| Project PaaS box, App Service or Functions block | `#047857`, solid, width 2, no fill |
 | Shared-platform band | `#1e40af`, dashed, width 2, no fill |
 | External band, Central AI service box | `#64748b`, dashed, width 2, no fill |
 | Call panel | Box `#1e293b`, width 1, fill `#1e293b`, text 16px `#22c55e` |
@@ -163,7 +185,7 @@ Each legend line is text in its own family color. List only the families the dra
 ## Routing
 
 - **Ingress row.** One straight horizontal line: edge icon, ingress load balancer, gateway box, workload icon, firewall icon. Labels sit above the line.
-- **Firewall fan-out.** One arrow per endpoint. Every arrow leaves the right side of the firewall icon, runs to the trunk at x 1260, turns to its row, and ends on the endpoint icon. The shared first segment is intended.
+- **Firewall fan-out.** One arrow per endpoint. Every arrow leaves the right side of the firewall icon, runs to the trunk at x 1260, turns to its row, and ends on the endpoint icon. The shared first segment is intended. The inbound endpoint of an App Service or Functions block is outside this fan-out: see [App Service Or Functions Block](#app-service-or-functions-block).
 - **Endpoint to service.** One straight arrow on the row, with the port label above it.
 - **Shared-platform dependencies.** Dashed arrows leave the top edge of the compute region, of the first endpoint subnet box, and of the PaaS box. They fold in the lanes at y 390 and y 405 and enter the band icon from below. Give two arrows that end on one icon separate x positions 32 apart. Check that no two of these arrows cross.
 - **External band.** One vertical arrow from the bottom of the firewall icon, 16 left of its center, to the top edge of the band, bound to the band rectangle. Its label is right-aligned on the left of the arrow, 80 above the band and below the last trunk turn.
@@ -183,6 +205,8 @@ Each legend line is text in its own family color. List only the families the dra
 | Central AI service box title | `Central AI service \| <owning team>` |
 | Central AI service box subtitle | `Shared <nonPROD or PROD> service \| managed outside this repository` |
 | PaaS box header | `PROJECT PaaS \| <SUBSCRIPTION>` / resource group name / `Public network access OFF \| outside VNets` |
+| App Service or Functions block header | `FUNCTION APPS \| <SUBSCRIPTION>` or `WEB APPS \| <SUBSCRIPTION>` / resource group name / `Public network access OFF \| all outbound through VNet` |
+| Integration subnet box | Subnet name / CIDR / `Outbound VNet integration` / the delegation |
 | Subnet header | Subnet name / CIDR |
 | Endpoint caption | `<Service> private endpoint` / static address, or `<endpoint short name> \| IP pending` |
 | Port label | Protocol and port: `TLS 5432`, `HTTPS 443`, `AMQPS 5671`, `NFS 2049` |

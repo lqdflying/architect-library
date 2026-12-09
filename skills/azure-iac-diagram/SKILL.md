@@ -32,9 +32,10 @@ Everything else in the base skill still applies: official icons for every Azure 
 - **One environment per drawing.** Draw real names, subnets, and CIDRs for that environment. Do not draw `{env}` placeholders or a generic template. When the design covers several environments, draw the first one to be built and say in the subtitle how the others differ.
 - **Draw only what the design states.** Every name, address, port, SKU, and setting comes from the design document, the IaC, or the network's published address plan. Do not invent one to fill a caption.
 - **Pending is amber.** An undecided setting, an unallocated address or subnet, or a proposal that waits for approval is amber text, and an amber dashed arrow when a whole path is conditional. Write what is pending and who owns it. Do not draw a pending item as settled.
-- **Ownership is containment.** A resource the project creates sits inside the compute region or the project PaaS box. A shared platform service sits in the shared-platform band. A system another team owns sits in the external band. Do not draw a platform or external resource inside a project boundary.
+- **Ownership is containment.** A resource the project creates sits inside the compute region, the App Service or Functions block, or the project PaaS box. A shared platform service sits in the shared-platform band. A system another team owns sits in the external band. Do not draw a platform or external resource inside a project boundary.
 - **The central AI service is its own box.** When the project calls a shared AI gateway, draw the Central AI service box: the gateway's private endpoint, API Management, the shared Foundry account, and one panel with the gateway host and the header the caller sends. Do not reduce it to one icon in the external band, and never put a key value in the panel.
-- **A private endpoint is in a subnet; its service is not.** The endpoint icon sits in its subnet box. The service icon sits in the PaaS box on the same row.
+- **A private endpoint is in a subnet; its service is not.** The endpoint icon sits in its subnet box. The service icon sits on the same row: in the PaaS box, or in the App Service or Functions block when the service is such an app.
+- **An App Service or Functions app is one node in its own block.** The block holds the inbound endpoint subnet, the VNet integration subnet, and one app icon. The plan is text below the app's caption, not a second node. Do not put the apps in the PaaS box.
 - **Leave out what the design does not have.** Drop an empty zone or band and close the gap. Do not keep an empty box for symmetry.
 - **No second story.** No timeline, phase list, apply order, or role-assignment table on this drawing. Those belong in the design document or in a separate drawing.
 
@@ -59,6 +60,7 @@ Save both files beside the design: `design-docs/<project>-<env>-architecture.exc
 - [ ] Route colors follow the key, and the legend lists only the families drawn
 - [ ] Every pending item is amber and names what is pending
 - [ ] A consumed central AI service is drawn as its own box with endpoint, API Management, Foundry account, and call panel
+- [ ] App Service or Functions apps are drawn once, in their own block with both subnets, and no plan node stands apart
 - [ ] Title and subtitle follow the templates
 - [ ] Base skill validation passed: bindings reciprocal, routes orthogonal, no collisions, every icon visible in the viewed PNG
 - [ ] The design document links the PNG and the source
