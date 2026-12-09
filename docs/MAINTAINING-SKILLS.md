@@ -42,7 +42,7 @@ When you change a variant, put a shared step in `references/` instead of pasting
 |:------|:-------------|
 | `mcp-tool-rules` | Output file (`.mdc`, `.instructions.md`, or `.agents/mcp-tools/` plus an `AGENTS.md` block) and the discovery path |
 | `context7-docs` | MCP server name and call syntax |
-| `notion-mcp-ops` | MCP server name and call syntax |
+| `notion-mcp-ops` | MCP server name and call syntax, including a Claude Code file. Installed from `SKILL_BUNDLE` |
 | `wiz-code-scan` | MCP call, including a Claude Code file. Shared report files live in `scripts/`. Installed from `SKILL_BUNDLE` |
 
 ## New skill folder

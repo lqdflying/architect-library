@@ -174,7 +174,7 @@ See [Installation](#installation) for Copilot / Claude Code / Codex paths, or [d
 | `security-audit` | Deep multi-phase codebase security audit — 6-phase workflow with parallel sub-agent hunting, adversarial validation, structured `findings.json` output. Full offensive audit, not a quick review. |
 | `mcp-tool-rules` | Scan MCP servers, discover tool schemas, generate rule/instruction files with correct tool arguments. Editor-specific variants: `.mdc` rules for Cursor, `.instructions.md` for Copilot. |
 | `context7-docs` | Fetch current library/framework documentation via Context7 MCP instead of training data. Editor variants use correct MCP server name (`user-context7` in Cursor, `context7` in Copilot). |
-| `notion-mcp-ops` | Notion MCP operations — fetch-before-write, CRUD, formatting (callouts/tables), failure avoidance. Editor variants: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot. |
+| `notion-mcp-ops` | Notion MCP operations — fetch-before-write, CRUD, Notion-flavored Markdown, file attachments, failure avoidance. Editor variants: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot, the live `mcp__<server>__notion-*` name in Claude Code. Diagrams are drawn with `excalidraw-diagram` or `azure-iac-diagram`, then attached. |
 | `wiz-code-scan` | Wiz IaC code-scan findings and four fix levels. Editor variants: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex. |
 | `box-images` | Only when the user asks to run a test in a disposable container or pod: `lqdflying/osbox` (general network troubleshooting) or `lqdflying/azurebox` (Azure service integration, AKS workload identity). |
 | `azure-iac-diagram` | Draw the architecture diagram of an Azure IaC project in one fixed layout and style. Builds on `excalidraw-diagram`. |
@@ -314,6 +314,7 @@ The settings file sets `model` to `fable` for the main session and runs subagent
 | [`skills/context7-docs/SKILL.copilot.md`](skills/context7-docs/SKILL.copilot.md) | Context7 library docs lookup (VS Code Copilot) |
 | [`skills/notion-mcp-ops/SKILL.cursor.md`](skills/notion-mcp-ops/SKILL.cursor.md) | Notion MCP operations (Cursor) |
 | [`skills/notion-mcp-ops/SKILL.copilot.md`](skills/notion-mcp-ops/SKILL.copilot.md) | Notion MCP operations (VS Code Copilot) |
+| [`skills/notion-mcp-ops/SKILL.claude.md`](skills/notion-mcp-ops/SKILL.claude.md) | Notion MCP operations (Claude Code) |
 | [`skills/wiz-code-scan/README.md`](skills/wiz-code-scan/README.md) | Wiz IaC code-scan findings; one skill file per editor |
 | [`skills/box-images/SKILL.md`](skills/box-images/SKILL.md) | Toolbox test images: pick `osbox` or `azurebox`, launch, limits |
 | [`skills/box-images/references/azurebox.md`](skills/box-images/references/azurebox.md) | azurebox AKS workload identity manifest, token scopes, troubleshooting |
@@ -452,6 +453,7 @@ architect-library/
     notion-mcp-ops/
       SKILL.cursor.md
       SKILL.copilot.md
+      SKILL.claude.md
       SKILL.codex.md
       README.md
       references/

@@ -28,7 +28,7 @@ Skill library + custom agent library + Cursor user-global rules. Work in this cl
 | `skills/pdf-document/` | PDF read/create/merge/forms |
 | `skills/iac-handoff-pdf/` | IaC environment handoff PDF for a vendor or developer team; reportlab template generator |
 | `skills/github-markdown/` | GitHub Flavored Markdown for READMEs, issues, PRs, discussions, wikis, repo docs |
-| `skills/notion-mcp-ops/` | Notion MCP CRUD, formatting, fetch-before-write; `SKILL.cursor.md`, `SKILL.copilot.md`, `SKILL.codex.md`. Not installed for Claude Code |
+| `skills/notion-mcp-ops/` | Notion MCP CRUD, Notion-flavored Markdown, attachments, fetch-before-write; `SKILL.cursor.md`, `SKILL.copilot.md`, `SKILL.claude.md`, `SKILL.codex.md`. Installed for all four editors from `SKILL_BUNDLE` |
 | `skills/wiz-code-scan/` | Wiz IaC code-scan findings; `SKILL.cursor.md`, `SKILL.copilot.md`, `SKILL.claude.md`, `SKILL.codex.md`. Installed for all four editors |
 | `skills/box-images/` | Toolbox test images `lqdflying/osbox` and `lqdflying/azurebox`; one reference file per image |
 | `skills/azure-iac-diagram/` | House layout and style for the architecture diagram of an Azure IaC project; builds on `excalidraw-diagram`; one reference file |
@@ -49,7 +49,7 @@ Skill files: a shared skill is `skills/<name>/SKILL.md` plus `references/`, copi
 Do **not** update only scripts or README. When adding or changing a skill, agent, user-global Cursor rule, workflow step, or dependency:
 
 1. Follow [docs/MAINTAINING-SKILLS.md](docs/MAINTAINING-SKILLS.md).
-2. **Skill change** → update the skill file (`SKILL.md`, or `SKILL.cursor.md` / `SKILL.copilot.md` / `SKILL.codex.md`), execution rule row, and `SKILL_BUNDLE` or `EDITOR_VARIANT_SKILLS` in `install_library.sh` if new, run `bash scripts/install_library.sh skills cursor` and `bash scripts/install_library.sh skills copilot`.
+2. **Skill change** → update the skill file (`SKILL.md`, or `SKILL.cursor.md` / `SKILL.copilot.md` / `SKILL.claude.md` / `SKILL.codex.md`), execution rule row, and `SKILL_BUNDLE` or `EDITOR_VARIANT_SKILLS` in `install_library.sh` if new, run `bash scripts/install_library.sh skills cursor` and `bash scripts/install_library.sh skills copilot`. Add `skills claude` when the skill has `SKILL.claude.md`.
 3. **Agent change** → update `agents/<name>/`, [docs/AGENTS.md](docs/AGENTS.md), `AGENT_BUNDLE` in `install_library.sh` if new agent, run `bash scripts/install_library.sh agents cursor` and `bash scripts/install_library.sh agents copilot`.
 4. **Cursor user-global rule change** → update `user-rules/cursor/<name>.mdc`, `CURSOR_RULE_BUNDLE` in `install_library.sh` if new, run `bash scripts/sync_copilot_rules.sh`, `bash scripts/sync_codex_rules.sh`, and `bash scripts/sync_claude_rules.sh`, then `bash scripts/install_library.sh rules cursor` and `bash scripts/install_library.sh rules copilot`.
 5. **Copilot always-on instruction change** → edit the Cursor source under `user-rules/cursor/`, run `bash scripts/sync_copilot_rules.sh`, `bash scripts/sync_codex_rules.sh`, and `bash scripts/sync_claude_rules.sh` to regenerate `user-rules/copilot/`, `user-rules/codex/`, and `user-rules/claude/`, then `bash scripts/install_library.sh rules copilot`.
