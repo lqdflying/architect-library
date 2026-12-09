@@ -16,8 +16,9 @@ A short always-on trigger keeps that load reliable:
 | VS Code Copilot | `review-handoff` fragment in `~/.copilot/copilot-instructions.md` | `~/.copilot/skills/review-handoff/SKILL.md` |
 | Codex | `review-handoff` fragment in the active Codex home’s `AGENTS.md` | `~/.agents/skills/review-handoff/SKILL.md` |
 | Claude Code | `~/.claude/rules/review-handoff.md` | `~/.claude/skills/review-handoff/SKILL.md` |
+| Antigravity (`agy`) | `~/.gemini/config/rules/review-handoff.md` | `~/.gemini/config/skills/review-handoff/SKILL.md` |
 
-Installed for all four editors (listed in `SKILL_BUNDLE`).
+Installed for all five editors (listed in `SKILL_BUNDLE`).
 
 ## Install
 
@@ -27,6 +28,7 @@ Ships with Architect Library:
 bash scripts/install_library.sh all cursor    # Cursor
 bash scripts/install_library.sh all copilot   # VS Code Copilot
 bash scripts/install_library.sh all claude    # Claude Code (opt-in)
+bash scripts/install_library.sh all agy       # Antigravity (opt-in)
 ```
 
 The trigger needs the skill, so install both (`all`), not `rules` alone.

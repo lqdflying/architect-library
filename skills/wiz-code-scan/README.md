@@ -10,3 +10,4 @@ This is an editor-variant skill in `SKILL_BUNDLE`. Install renames `SKILL.<edito
 | VS Code Copilot | `wiz-discover` and `wiz-execute` |
 | Claude Code | `mcp__wiz__discover` and `mcp__wiz__execute` |
 | Codex | `mcp__wiz` |
+| Antigravity (`agy`) | `call_mcp_tool` (`wiz` server, `discover` / `execute`) or eager `mcp_<server>_*` |

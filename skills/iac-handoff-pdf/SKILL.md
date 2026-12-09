@@ -23,7 +23,7 @@ For other PDF work (merge, extract, forms), use `pdf-document`. Change the topol
 - Poppler for `pdfinfo`, `pdftotext`, and `pdftoppm`. Install with `bash scripts/install_deps.sh office-system` from the architect-library root, or the system package `poppler-utils`.
 - Optional fonts: Liberation Sans and DejaVu Sans Mono under `/usr/share/fonts`. Without them the template uses Helvetica and Courier.
 
-`<skill-root>` is `skills/iac-handoff-pdf` in this repo, and `~/.cursor/skills/iac-handoff-pdf`, `~/.copilot/skills/iac-handoff-pdf`, `~/.claude/skills/iac-handoff-pdf`, or `~/.agents/skills/iac-handoff-pdf` when installed.
+`<skill-root>` is `skills/iac-handoff-pdf` in this repo, and `~/.cursor/skills/iac-handoff-pdf`, `~/.copilot/skills/iac-handoff-pdf`, `~/.claude/skills/iac-handoff-pdf`, `~/.agents/skills/iac-handoff-pdf`, or `~/.gemini/config/skills/iac-handoff-pdf` when installed.
 
 ## Workflow
 

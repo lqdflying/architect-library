@@ -7,7 +7,7 @@ alwaysApply: true
 
 **Shared contract:** [AGENTS.md](../../AGENTS.md) — install trigger phrases, editor scope, anti-patterns.
 
-**Editor scope:** Install to **Cursor and VS Code Copilot**. Claude and Codex are opt-in; select only the named editor when the user specifies one. Do **not** install only one of Cursor or Copilot unless the user names that editor.
+**Editor scope:** Install to **Cursor and VS Code Copilot**. Claude, Codex, and Antigravity (`agy`) are opt-in; select only the named editor when the user specifies one. Do **not** install only one of Cursor or Copilot unless the user names that editor.
 
 When the user asks to **install library**, **install the library**, **patch library**, **refresh library**, **update library**, **install skills and agents**, **sync library**, **update architect library** — or **patch**, **upgrade**, **install**, or **refresh** skills, agents, or Cursor user-global rules — or you finish adding/changing `skills/`, `agents/`, or `user-rules/` in this repo — **run the readiness install yourself**.
 
@@ -32,6 +32,7 @@ Use partial installs **only** when the user explicitly asks:
 - One editor only: pass `cursor` or `copilot` alone when the user names that editor
 - Codex: `bash scripts/install_library.sh all codex` — **only** when requested
 - Claude: `bash scripts/install_library.sh all claude` — **only** when requested
+- Antigravity (`agy`): `bash scripts/install_library.sh all agy` — **only** when requested
 - All editors: `bash scripts/install_library.sh all all` — **only** when requested
 
 **Source of truth:**
@@ -52,7 +53,7 @@ Use partial installs **only** when the user explicitly asks:
 
 Use **per-project** `.cursor/skills/` only if the user explicitly wants project-local install (`install_library.sh all cursor project`). Project-scope also copies bundled user-global rules into `<cwd>/.cursor/rules/` without wiping other `.mdc` files — **except** when cwd is this clone (`architect-library`) **or any subdirectory of it**; then rules install is skipped so maintainer `.cursor/rules/` is not overwritten.
 
-Do **not** copy skills into `<repo>/.cursor/skills/`, agents into `<repo>/.cursor/agents/`, or `user-rules/` into `<repo>/.cursor/rules/` — that duplicates source and breaks the install model. One protocol per editor: edit `user-rules/cursor/`, then run `bash scripts/sync_copilot_rules.sh`, `bash scripts/sync_codex_rules.sh`, and `bash scripts/sync_claude_rules.sh` to regenerate `user-rules/copilot/`, `user-rules/codex/`, and `user-rules/claude/`; the host file is an install copy.
+Do **not** copy skills into `<repo>/.cursor/skills/`, agents into `<repo>/.cursor/agents/`, or `user-rules/` into `<repo>/.cursor/rules/` — that duplicates source and breaks the install model. One protocol per editor: edit `user-rules/cursor/`, then run `bash scripts/sync_copilot_rules.sh`, `bash scripts/sync_codex_rules.sh`, `bash scripts/sync_claude_rules.sh`, and `bash scripts/sync_agy_rules.sh` to regenerate `user-rules/copilot/`, `user-rules/codex/`, `user-rules/claude/`, and `user-rules/agy/`; the host file is an install copy.
 
 ## Bundles (in `scripts/install_library.sh`)
 
@@ -63,13 +64,15 @@ AGENT_BUNDLE="code-review security-auditor"
 CURSOR_RULE_BUNDLE="review-handoff-reconciliation response-style edit-scope branch-strategy docs-lookup temp-validators"
 COPILOT_INSTRUCTION_FRAGMENTS="response-style edit-scope branch-strategy review-handoff docs-lookup temp-validators"
 CLAUDE_RULE_BUNDLE="$COPILOT_INSTRUCTION_FRAGMENTS"
+AGY_RULE_BUNDLE="$COPILOT_INSTRUCTION_FRAGMENTS"
 CLAUDE_ONLY_RULE_BUNDLE="subagent-delegation"
 CLAUDE_MIN_VERSION="2.1.315"
 LEGACY_SKILLS="docx pptx xlsx pdf terraform-apply-fix-review terraform-commit-review terraform-apply-assistance mcp-tool-rules-copilot handoff"
 LEGACY_CURSOR_RULES="code-review-handoff response-and-edit-scope"
+LEGACY_AGY_RULES="review-handoff-reconciliation"
 ```
 
-- **New** skill, agent, or Cursor user-global rule → add to the matching bundle and install target. A shared skill goes in `SKILL_BUNDLE`. A Cursor/Copilot/Codex variant goes in `EDITOR_VARIANT_SKILLS`. A variant that also has `SKILL.claude.md` stays in `SKILL_BUNDLE`. The split test is [docs/MAINTAINING-SKILLS.md](../../docs/MAINTAINING-SKILLS.md#one-skill-file-or-one-file-per-editor).
+- **New** skill, agent, or Cursor user-global rule → add to the matching bundle and install target. A shared skill goes in `SKILL_BUNDLE`. A Cursor/Copilot/Codex/Antigravity variant goes in `EDITOR_VARIANT_SKILLS`. A variant that also has `SKILL.claude.md` stays in `SKILL_BUNDLE`. The split test is [docs/MAINTAINING-SKILLS.md](../../docs/MAINTAINING-SKILLS.md#one-skill-file-or-one-file-per-editor).
 - **Existing** entry → **replace** whole folder/file (`rm -rf` then fresh copy/assemble; rules: `rm` then copy the `.mdc`).
 
 ## Patch procedure (Cursor and VS Code Copilot)
@@ -167,7 +170,7 @@ When Codex is requested, use `bash scripts/install_library.sh all codex` after
 the same runtime setup. Skills go to `~/.agents/skills/`; agents and the managed
 `AGENTS.md` block go to `${CODEX_HOME:-$HOME/.codex}`. The six fragments in
 `user-rules/codex/` are generated from `user-rules/cursor/` by
-`bash scripts/sync_codex_rules.sh`; do not hand-edit them. Run all three sync scripts
+`bash scripts/sync_codex_rules.sh`; do not hand-edit them. Run all four sync scripts
 with `--check` after user-rule changes. Preserve personal instructions outside
 the managed block. Project Codex installs write `.agents/skills/` and
 `.codex/agents/` only. See `docs/AGENT-SKILL-INSTALL.md` for conflict handling and
@@ -187,3 +190,14 @@ keeps every other key.
 The settings need Claude Code v2.1.315 or later; preflight fails on an older CLI.
 The installer never edits `~/.claude/CLAUDE.md`. Project Claude installs do not
 write `.claude/rules/` or `.claude/settings.json`.
+
+## Antigravity (`agy`) installation
+
+When Antigravity (`agy`) is requested, use `bash scripts/install_library.sh all agy`.
+Skills, agents, and rules go to `~/.gemini/config/skills/`, `~/.gemini/config/agents/`,
+and `~/.gemini/config/rules/`. The six rule files in `user-rules/agy/` are generated
+from `user-rules/cursor/` by `bash scripts/sync_agy_rules.sh` with `trigger: always_on`
+YAML frontmatter; do not hand-edit them. Global install removes legacy
+`review-handoff-reconciliation.md` and leaves personal rules, skills, agents, and
+`AGENTS.md`/`GEMINI.md` untouched. Project Antigravity installs write `.agents/skills/`
+and `.agents/agents/` only and do not write `.agents/rules/`.

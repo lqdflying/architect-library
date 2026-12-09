@@ -11,9 +11,10 @@ bash scripts/install_library.sh all cursor    # Cursor
 bash scripts/install_library.sh all copilot   # VS Code Copilot
 bash scripts/install_library.sh all claude    # Claude Code
 bash scripts/install_library.sh all codex     # Codex
+bash scripts/install_library.sh all agy       # Antigravity (agy)
 ```
 
-This is an **editor-variant skill** in `SKILL_BUNDLE`. The install script selects the correct `SKILL.md` for the editor. Cursor uses server `plugin-notion-workspace-notion`. Copilot uses `notion`. Claude Code calls the `notion-fetch` tool name this session lists (`mcp__<server>__notion-fetch`). Codex discovers the available tool names.
+This is an **editor-variant skill** in `SKILL_BUNDLE`. The install script selects the correct `SKILL.md` for the editor. Cursor uses server `plugin-notion-workspace-notion`. Copilot uses `notion`. Claude Code calls the `notion-fetch` tool name this session lists (`mcp__<server>__notion-fetch`). Codex discovers the available tool names. Antigravity uses lazy `call_mcp_tool` (or eager `mcp_<server>_*`) on the session's Notion server (typically `notion`).
 
 ## Prerequisites
 
@@ -24,6 +25,7 @@ The Notion MCP server must be enabled:
 
 - **Claude Code**: Connect Notion with `/mcp`. ToolSearch for `notion-fetch` and use the returned `mcp__<server>__notion-fetch` name.
 - **Codex**: Enable the corresponding MCP server or plugin. Configuration lives in the active Codex home’s `config.toml` or trusted project `.codex/config.toml`. The skill does not configure servers or credentials.
+- **Antigravity (`agy`)**: Enable and authenticate the Notion MCP server via `/mcp` (CLI) or **Customizations > Installed > MCP Servers** (App). Configuration lives in `~/.gemini/config/mcp_config.json` or `.agents/mcp_config.json`.
 
 No additional runtime dependencies.
 

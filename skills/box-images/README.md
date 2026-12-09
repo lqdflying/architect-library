@@ -11,7 +11,7 @@ Agent skill for bringing up a disposable test container or pod from the public t
 
 No runtime dependencies in this library. The agent needs `docker` or `kubectl` for the launch, and `curl` plus `jq` to read overviews from Docker Hub.
 
-Installed with the library for Cursor, VS Code Copilot, Claude Code, and Codex:
+Installed with the library for Cursor, VS Code Copilot, Claude Code, Codex, and Antigravity (`agy`):
 
 ```bash
 bash scripts/install_library.sh all cursor

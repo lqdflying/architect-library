@@ -1,15 +1,15 @@
 # Architect Library
 
-A **skill library**, **custom agent library**, and **user instructions** for Cursor, VS Code Copilot, and Codex. Install once globally; use in any project.
+A **skill library**, **custom agent library**, and **user instructions** for Cursor, VS Code Copilot, Claude Code, Codex, and Antigravity (`agy`). Install once globally; use in any project.
 
-**Skills** handle artifacts (Excalidraw, Word, PowerPoint, spreadsheets, PDFs) and architecture workflows (API design, deprecation/migration). **Custom agents** handle focused readonly tasks such as [code review](docs/CODE-REVIEW-AGENT.md) and [security audit](docs/SECURITY-AUDITOR-AGENT.md). **Cursor user-global rules** install to `~/.cursor/rules/` and apply in every Cursor project: response style, edit scope, branch strategy, docs lookup, temporary validators, and a short trigger that loads the on-demand `review-handoff` skill. VS Code Copilot concatenates the matching fragments from [`user-rules/copilot/`](user-rules/copilot/) (generated from the Cursor sources) into `~/.copilot/copilot-instructions.md`. Codex transforms the same rules into [`user-rules/codex/`](user-rules/codex/) and installs them in a managed global `AGENTS.md` block. Claude Code transforms them into [`user-rules/claude/`](user-rules/claude/) and installs one file per rule in `~/.claude/rules/`. Host files are install copies.
+**Skills** handle artifacts (Excalidraw, Word, PowerPoint, spreadsheets, PDFs) and architecture workflows (API design, deprecation/migration). **Custom agents** handle focused readonly tasks such as [code review](docs/CODE-REVIEW-AGENT.md) and [security audit](docs/SECURITY-AUDITOR-AGENT.md). **Cursor user-global rules** install to `~/.cursor/rules/` and apply in every Cursor project: response style, edit scope, branch strategy, docs lookup, temporary validators, and a short trigger that loads the on-demand `review-handoff` skill. VS Code Copilot concatenates the matching fragments from [`user-rules/copilot/`](user-rules/copilot/) (generated from the Cursor sources) into `~/.copilot/copilot-instructions.md`. Codex transforms the same rules into [`user-rules/codex/`](user-rules/codex/) and installs them in a managed global `AGENTS.md` block. Claude Code transforms them into [`user-rules/claude/`](user-rules/claude/) and installs one file per rule in `~/.claude/rules/`. Antigravity (`agy`) transforms them into [`user-rules/agy/`](user-rules/agy/) with `trigger: always_on` frontmatter and installs them in `~/.gemini/config/rules/`. Host files are install copies.
 
-Compatible with [Cursor](https://cursor.com), [VS Code + GitHub Copilot](https://code.visualstudio.com/docs/copilot/customization/agent-skills), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), OpenCode, and [Codex](https://learn.chatgpt.com/docs/build-skills).
+Compatible with [Cursor](https://cursor.com), [VS Code + GitHub Copilot](https://code.visualstudio.com/docs/copilot/customization/agent-skills), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), OpenCode, [Codex](https://learn.chatgpt.com/docs/build-skills), and [Google Antigravity](https://antigravity.google).
 
 **For coding agents:**
 
 - Working **in this repo**: [`.cursor/rules/`](.cursor/rules/) (maintainer rules, not installed globally) and [docs/MAINTAINING-SKILLS.md](docs/MAINTAINING-SKILLS.md).
-- **Installing** the full ready-to-use library: [docs/AGENT-SKILL-INSTALL.md](docs/AGENT-SKILL-INSTALL.md) — runtime dependencies, then `bash scripts/install_library.sh all cursor` and `bash scripts/install_library.sh all copilot`. Cursor copies [`user-rules/cursor/`](user-rules/cursor/) to `~/.cursor/rules/`. A global Copilot install concatenates [`user-rules/copilot/`](user-rules/copilot/) fragments into `~/.copilot/copilot-instructions.md`. Use `all codex` for Codex or `all claude` for Claude Code (rules from [`user-rules/claude/`](user-rules/claude/) and [`user-rules/claude-only/`](user-rules/claude-only/) go to `~/.claude/rules/`, and the managed settings keys are merged into `~/.claude/settings.json`); both are opt-in.
+- **Installing** the full ready-to-use library: [docs/AGENT-SKILL-INSTALL.md](docs/AGENT-SKILL-INSTALL.md) — runtime dependencies, then `bash scripts/install_library.sh all cursor` and `bash scripts/install_library.sh all copilot`. Cursor copies [`user-rules/cursor/`](user-rules/cursor/) to `~/.cursor/rules/`. A global Copilot install concatenates [`user-rules/copilot/`](user-rules/copilot/) fragments into `~/.copilot/copilot-instructions.md`. Use `all codex` for Codex, `all claude` for Claude Code (rules from [`user-rules/claude/`](user-rules/claude/) and [`user-rules/claude-only/`](user-rules/claude-only/) go to `~/.claude/rules/`, and the managed settings keys are merged into `~/.claude/settings.json`), or `all agy` for Antigravity (skills, agents, and [`user-rules/agy/`](user-rules/agy/) go to `~/.gemini/config/`); all three are opt-in.
 
 **Full install means instructions + runtimes:** When an agent handles **install library**, it should install the runtime dependencies first, then copy skills, agents, Cursor user-global rules, and the Copilot always-on instruction for Cursor and VS Code Copilot. Manual installs should follow the same order below.
 
@@ -154,7 +154,7 @@ After [first-time preparation](#first-time-preparation-one-time-per-machine) (sk
 
    > Create an Excalidraw diagram of our payment authorization flow.
 
-See [Installation](#installation) for Copilot / Claude Code / Codex paths, or [docs/AGENT-SKILL-INSTALL.md](docs/AGENT-SKILL-INSTALL.md) for the full agent install procedure.
+See [Installation](#installation) for Copilot / Claude Code / Codex / Antigravity paths, or [docs/AGENT-SKILL-INSTALL.md](docs/AGENT-SKILL-INSTALL.md) for the full agent install procedure.
 
 ## Skills
 
@@ -167,15 +167,15 @@ See [Installation](#installation) for Copilot / Claude Code / Codex paths, or [d
 | `pdf-document` | Read, create, merge, split, and fill PDFs. |
 | `iac-handoff-pdf` | Write or update the environment handoff PDF that tells a vendor or developer team what an IaC repo provisioned and how to use it. Every rendered page is viewed before delivery. |
 | `verification-before-completion` | Fresh verification evidence before any completion or delivery claim. |
-| `review-handoff` | Review and fix ledger at `/tmp/<topic>-handoff.md` with FIX / DEFER / KEEP / DO NOT APPLY / FIXED / RECONCILED. Closed rounds move to `/tmp/<topic>-handoff-archive.md`. Loaded on demand; Cursor, Copilot, Codex, and Claude Code. |
+| `review-handoff` | Review and fix ledger at `/tmp/<topic>-handoff.md` with FIX / DEFER / KEEP / DO NOT APPLY / FIXED / RECONCILED. Closed rounds move to `/tmp/<topic>-handoff-archive.md`. Loaded on demand; Cursor, Copilot, Codex, Claude Code, and Antigravity (`agy`). |
 | `api-and-interface-design` | Design stable APIs and module boundaries — contract-first, error semantics, pagination, Hyrum's Law. |
 | `github-markdown` | Write correct GitHub Flavored Markdown for READMEs, issues, PRs, discussions, wikis, and repo docs. |
 | `deprecation-and-migration` | Deprecate and migrate systems safely — strangler pattern, migration guides, zero-usage removal. |
 | `security-audit` | Deep multi-phase codebase security audit — 6-phase workflow with parallel sub-agent hunting, adversarial validation, structured `findings.json` output. Full offensive audit, not a quick review. |
-| `mcp-tool-rules` | Scan MCP servers, discover tool schemas, generate rule/instruction files with correct tool arguments. Editor-specific variants: `.mdc` rules for Cursor, `.instructions.md` for Copilot. |
-| `context7-docs` | Fetch current library/framework documentation via Context7 MCP instead of training data. Editor variants use correct MCP server name (`user-context7` in Cursor, `context7` in Copilot). |
-| `notion-mcp-ops` | Notion MCP operations — fetch-before-write, CRUD, Notion-flavored Markdown, file attachments, failure avoidance. Editor variants: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot, the live `mcp__<server>__notion-*` name in Claude Code. Diagrams are drawn with `excalidraw-diagram` or `azure-iac-diagram`, then attached. |
-| `wiz-code-scan` | Wiz IaC code-scan findings and four fix levels. Editor variants: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex. |
+| `mcp-tool-rules` | Scan MCP servers, discover tool schemas, generate rule/instruction files with correct tool arguments. Editor-specific variants: `.mdc` rules for Cursor, `.instructions.md` for Copilot, `.agents/mcp-tools/` for Codex, `.agents/rules/mcp-*.md` for Antigravity (`agy`). |
+| `context7-docs` | Fetch current library/framework documentation via Context7 MCP instead of training data. Editor variants use correct MCP server name (`user-context7` in Cursor, `context7` in Copilot and Antigravity, session discovery in Codex). |
+| `notion-mcp-ops` | Notion MCP operations — fetch-before-write, CRUD, Notion-flavored Markdown, file attachments, failure avoidance. Editor variants: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot, the live `mcp__<server>__notion-*` name in Claude Code, `call_mcp_tool` / eager `mcp_<server>_*` in Antigravity (`agy`). Diagrams are drawn with `excalidraw-diagram` or `azure-iac-diagram`, then attached. |
+| `wiz-code-scan` | Wiz IaC code-scan findings and four fix levels. Editor variants: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex, `call_mcp_tool` (`wiz`) or eager `mcp_<server>_*` in Antigravity (`agy`). |
 | `box-images` | Only when the user asks to run a test in a disposable container or pod: `lqdflying/osbox` (general network troubleshooting) or `lqdflying/azurebox` (Azure service integration, AKS workload identity). |
 | `azure-iac-diagram` | Draw the architecture diagram of an Azure IaC project in one fixed layout and style. Builds on `excalidraw-diagram`. |
 | `_shared` | Shared principles and Office tooling for Word, PowerPoint, and spreadsheet skills. **Must** be a sibling of those skills. |
@@ -184,26 +184,27 @@ See [Installation](#installation) for Copilot / Claude Code / Codex paths, or [d
 
 | Agent | Use when |
 |-------|----------|
-| `code-review` | Read-only review of PRs, diffs, or modules; five-axis review; MCP and web verification. Cursor: `/code-review`. Copilot: agents dropdown. Codex: request the agent by name. |
-| `security-auditor` | Read-only security review — STRIDE, OWASP, LLM security, CVE checks. Cursor: `/security-auditor`. Copilot: agents dropdown. Codex: request the agent by name. |
+| `code-review` | Read-only review of PRs, diffs, or modules; five-axis review; MCP and web verification. Cursor: `/code-review`. Copilot: agents dropdown. Codex: request the agent by name. Antigravity: `/agents`, `agy --agent code-review`, or subagent. |
+| `security-auditor` | Read-only security review — STRIDE, OWASP, LLM security, CVE checks. Cursor: `/security-auditor`. Copilot: agents dropdown. Codex: request the agent by name. Antigravity: `/agents`, `agy --agent security-auditor`, or subagent. |
 
 Catalog: [`docs/AGENTS.md`](docs/AGENTS.md). Deep dive: [`docs/CODE-REVIEW-AGENT.md`](docs/CODE-REVIEW-AGENT.md), [`docs/SECURITY-AUDITOR-AGENT.md`](docs/SECURITY-AUDITOR-AGENT.md).
 
-## Review handoff (Cursor, Copilot, Codex, and Claude Code)
+## Review handoff (Cursor, Copilot, Codex, Claude Code, and Antigravity)
 
 One ledger protocol in an on-demand skill, plus a short always-on trigger per editor. Only the trigger (about 1 KB) loads on every chat. The protocol loads only when the user explicitly asks for a code review, or points at a handoff and asks to fix it. Other tasks do not get a ledger. Distinct from this repo’s maintainer [`.cursor/rules/`](.cursor/rules/).
 
 | Part | Source | Installed file |
 |------|--------|----------------|
-| Protocol (skill) | [`skills/review-handoff/SKILL.md`](skills/review-handoff/SKILL.md) | `~/.cursor/skills/review-handoff/`, `~/.copilot/skills/review-handoff/`, `~/.agents/skills/review-handoff/`, and `~/.claude/skills/review-handoff/` |
+| Protocol (skill) | [`skills/review-handoff/SKILL.md`](skills/review-handoff/SKILL.md) | `~/.cursor/skills/review-handoff/`, `~/.copilot/skills/review-handoff/`, `~/.agents/skills/review-handoff/`, `~/.claude/skills/review-handoff/`, and `~/.gemini/config/skills/review-handoff/` |
 | Cursor trigger | [`user-rules/cursor/review-handoff-reconciliation.mdc`](user-rules/cursor/review-handoff-reconciliation.mdc) | `~/.cursor/rules/review-handoff-reconciliation.mdc` (`alwaysApply: true`; not Cursor Settings → Customize → Rules) |
 | Copilot trigger | [`user-rules/copilot/review-handoff.md`](user-rules/copilot/review-handoff.md) (generated) | Concatenated into `~/.copilot/copilot-instructions.md` (personal always-on file for Copilot Agent Host chats) |
 | Codex trigger | [`user-rules/codex/review-handoff.md`](user-rules/codex/review-handoff.md) (generated) | Managed block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
 | Claude Code trigger | [`user-rules/claude/review-handoff.md`](user-rules/claude/review-handoff.md) (generated) | `~/.claude/rules/review-handoff.md` |
+| Antigravity trigger | [`user-rules/agy/review-handoff.md`](user-rules/agy/review-handoff.md) (generated) | `~/.gemini/config/rules/review-handoff.md` (`trigger: always_on`) |
 
-`/tmp/<topic>-handoff.md` is the active ledger, with FIX / DEFER / KEEP / DO NOT APPLY / FIXED / RECONCILED. Append the round, then `scripts/purge_handoff.py` moves older rounds verbatim to `/tmp/<topic>-handoff-archive.md`. The active file keeps the header, open items, and the two newest rounds. Edit `skills/review-handoff/SKILL.md` and reinstall with `all cursor` and `all copilot`; use `all codex` for Codex and `all claude` for Claude Code. Do not keep a second protocol in the home file.
+`/tmp/<topic>-handoff.md` is the active ledger, with FIX / DEFER / KEEP / DO NOT APPLY / FIXED / RECONCILED. Append the round, then `scripts/purge_handoff.py` moves older rounds verbatim to `/tmp/<topic>-handoff-archive.md`. The active file keeps the header, open items, and the two newest rounds. Edit `skills/review-handoff/SKILL.md` and reinstall with `all cursor` and `all copilot`; use `all codex` for Codex, `all claude` for Claude Code, and `all agy` for Antigravity. Do not keep a second protocol in the home file.
 
-## Response style (Cursor, Copilot, Codex, and Claude Code)
+## Response style (Cursor, Copilot, Codex, Claude Code, and Antigravity)
 
 Short replies. Lead with the answer. No AI filler.
 
@@ -213,10 +214,11 @@ Short replies. Lead with the answer. No AI filler.
 | Copilot | [`user-rules/copilot/response-style.md`](user-rules/copilot/response-style.md) | Concatenated into `~/.copilot/copilot-instructions.md` |
 | Codex | [`user-rules/codex/response-style.md`](user-rules/codex/response-style.md) (generated) | Managed block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
 | Claude Code | [`user-rules/claude/response-style.md`](user-rules/claude/response-style.md) (generated) | `~/.claude/rules/response-style.md` |
+| Antigravity (`agy`) | [`user-rules/agy/response-style.md`](user-rules/agy/response-style.md) (generated) | `~/.gemini/config/rules/response-style.md` (`trigger: always_on`) |
 
 The first sentence is the result. A vague objective stops the work. A clear goal with a worse approach gets the shorter path named, then used. A question about excess complexity in the task's own work is answered by deleting it. Turns that changed files add Changes, Verify, and Open Items only when those sections have content. One conclusion, no step-by-step narration, no pasted logs or reprinted code.
 
-## Edit scope (Cursor, Copilot, Codex, and Claude Code)
+## Edit scope (Cursor, Copilot, Codex, Claude Code, and Antigravity)
 
 Writes stay in the open repository. Auto-read is allowed everywhere, including other repositories.
 
@@ -226,10 +228,11 @@ Writes stay in the open repository. Auto-read is allowed everywhere, including o
 | Copilot | [`user-rules/copilot/edit-scope.md`](user-rules/copilot/edit-scope.md) | Concatenated into `~/.copilot/copilot-instructions.md` |
 | Codex | [`user-rules/codex/edit-scope.md`](user-rules/codex/edit-scope.md) (generated) | Managed block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
 | Claude Code | [`user-rules/claude/edit-scope.md`](user-rules/claude/edit-scope.md) (generated) | `~/.claude/rules/edit-scope.md` |
+| Antigravity (`agy`) | [`user-rules/agy/edit-scope.md`](user-rules/agy/edit-scope.md) (generated) | `~/.gemini/config/rules/edit-scope.md` (`trigger: always_on`) |
 
-For Codex the corresponding allowed paths are `/tmp`, `~/.agents/`, and the active Codex home. For Cursor and Copilot, `/tmp`, `~/.cursor/`, and `~/.copilot/` may be written when the current request or an installed protocol requires that write. Intermediate status and validator scripts are one of those `/tmp` writes. Inside a file, the diff is the minimum that meets the request: no speculative features, no drive-by cleanup, nothing that repeats what a simpler means already settles. Orphans the edit created are removed. Pre-existing dead code stays.
+For Codex the corresponding allowed paths are `/tmp`, `~/.agents/`, and the active Codex home; for Claude Code, `/tmp` and `~/.claude/`; for Antigravity, `/tmp` and `~/.gemini/`. For Cursor and Copilot, `/tmp`, `~/.cursor/`, and `~/.copilot/` may be written when the current request or an installed protocol requires that write. Intermediate status and validator scripts are one of those `/tmp` writes. Inside a file, the diff is the minimum that meets the request: no speculative features, no drive-by cleanup, nothing that repeats what a simpler means already settles. Orphans the edit created are removed. Pre-existing dead code stays.
 
-## Branch strategy (Cursor, Copilot, Codex, and Claude Code)
+## Branch strategy (Cursor, Copilot, Codex, Claude Code, and Antigravity)
 
 One working branch at a time. The branch already checked out is that branch.
 
@@ -239,10 +242,11 @@ One working branch at a time. The branch already checked out is that branch.
 | Copilot | [`user-rules/copilot/branch-strategy.md`](user-rules/copilot/branch-strategy.md) | Concatenated into `~/.copilot/copilot-instructions.md` |
 | Codex | [`user-rules/codex/branch-strategy.md`](user-rules/codex/branch-strategy.md) (generated) | Managed block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
 | Claude Code | [`user-rules/claude/branch-strategy.md`](user-rules/claude/branch-strategy.md) (generated) | `~/.claude/rules/branch-strategy.md` |
+| Antigravity (`agy`) | [`user-rules/agy/branch-strategy.md`](user-rules/agy/branch-strategy.md) (generated) | `~/.gemini/config/rules/branch-strategy.md` (`trigger: always_on`) |
 
 `main` may be checked out for reading. Before the first write, `git status --short --branch` decides the branch. A session note that the directory is not a git repo does not replace that command. Edits, commits, and pushes stay off `main`. Stay on the current non-main branch across tasks. After that branch is merged and the tree is clean, stay on it and fast-forward `origin/main` before the next edit. A new branch is created from `main` only when no working branch exists, or when you ask for one, and it is named from branch names already used in the repository without asking you for the name. Checking `main` out while a working branch exists is not a reason to create another branch. Mixed topics on one branch are expected. Commit and push wait for your confirmation.
 
-## Docs lookup (Cursor, Copilot, Codex, and Claude Code)
+## Docs lookup (Cursor, Copilot, Codex, Claude Code, and Antigravity)
 
 Code documentation is looked up with a documentation MCP first. Microsoft Learn covers Microsoft and Azure. Context7 covers libraries, frameworks, SDKs, and other code docs. Native web search and fetch run only when no documentation MCP applies, the call fails, or the result has nothing usable. A fact is checked before it is stated: provider behavior against the pinned version's docs, live values against the live object, value ownership against the repo rule.
 
@@ -252,8 +256,9 @@ Code documentation is looked up with a documentation MCP first. Microsoft Learn 
 | Copilot | [`user-rules/copilot/docs-lookup.md`](user-rules/copilot/docs-lookup.md) | Concatenated into `~/.copilot/copilot-instructions.md` |
 | Codex | [`user-rules/codex/docs-lookup.md`](user-rules/codex/docs-lookup.md) (generated) | Managed block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
 | Claude Code | [`user-rules/claude/docs-lookup.md`](user-rules/claude/docs-lookup.md) (generated) | `~/.claude/rules/docs-lookup.md` |
+| Antigravity (`agy`) | [`user-rules/agy/docs-lookup.md`](user-rules/agy/docs-lookup.md) (generated) | `~/.gemini/config/rules/docs-lookup.md` (`trigger: always_on`) |
 
-## Temporary validators (Cursor, Copilot, Codex, and Claude Code)
+## Temporary validators (Cursor, Copilot, Codex, Claude Code, and Antigravity)
 
 Intermediate status and validator scripts go under `/tmp`. They are not added to the current code repository.
 
@@ -263,6 +268,7 @@ Intermediate status and validator scripts go under `/tmp`. They are not added to
 | Copilot | [`user-rules/copilot/temp-validators.md`](user-rules/copilot/temp-validators.md) | Concatenated into `~/.copilot/copilot-instructions.md` |
 | Codex | [`user-rules/codex/temp-validators.md`](user-rules/codex/temp-validators.md) (generated) | Managed block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
 | Claude Code | [`user-rules/claude/temp-validators.md`](user-rules/claude/temp-validators.md) (generated) | `~/.claude/rules/temp-validators.md` |
+| Antigravity (`agy`) | [`user-rules/agy/temp-validators.md`](user-rules/agy/temp-validators.md) (generated) | `~/.gemini/config/rules/temp-validators.md` (`trigger: always_on`) |
 
 ## Subagent delegation (Claude Code only)
 
@@ -310,11 +316,14 @@ The settings file sets `model` to `fable` for the main session and runs subagent
 | [`skills/review-handoff/SKILL.md`](skills/review-handoff/SKILL.md) | Review and fix ledger protocol (on demand; Cursor and Copilot) |
 | [`skills/mcp-tool-rules/SKILL.cursor.md`](skills/mcp-tool-rules/SKILL.cursor.md) | MCP tool calling rules generation (Cursor) |
 | [`skills/mcp-tool-rules/SKILL.copilot.md`](skills/mcp-tool-rules/SKILL.copilot.md) | MCP tool calling instructions generation (VS Code Copilot) |
+| [`skills/mcp-tool-rules/SKILL.agy.md`](skills/mcp-tool-rules/SKILL.agy.md) | MCP tool calling rules generation (Antigravity `agy`) |
 | [`skills/context7-docs/SKILL.cursor.md`](skills/context7-docs/SKILL.cursor.md) | Context7 library docs lookup (Cursor) |
 | [`skills/context7-docs/SKILL.copilot.md`](skills/context7-docs/SKILL.copilot.md) | Context7 library docs lookup (VS Code Copilot) |
+| [`skills/context7-docs/SKILL.agy.md`](skills/context7-docs/SKILL.agy.md) | Context7 library docs lookup (Antigravity `agy`) |
 | [`skills/notion-mcp-ops/SKILL.cursor.md`](skills/notion-mcp-ops/SKILL.cursor.md) | Notion MCP operations (Cursor) |
 | [`skills/notion-mcp-ops/SKILL.copilot.md`](skills/notion-mcp-ops/SKILL.copilot.md) | Notion MCP operations (VS Code Copilot) |
 | [`skills/notion-mcp-ops/SKILL.claude.md`](skills/notion-mcp-ops/SKILL.claude.md) | Notion MCP operations (Claude Code) |
+| [`skills/notion-mcp-ops/SKILL.agy.md`](skills/notion-mcp-ops/SKILL.agy.md) | Notion MCP operations (Antigravity `agy`) |
 | [`skills/wiz-code-scan/README.md`](skills/wiz-code-scan/README.md) | Wiz IaC code-scan findings; one skill file per editor |
 | [`skills/box-images/SKILL.md`](skills/box-images/SKILL.md) | Toolbox test images: pick `osbox` or `azurebox`, launch, limits |
 | [`skills/box-images/references/azurebox.md`](skills/box-images/references/azurebox.md) | azurebox AKS workload identity manifest, token scopes, troubleshooting |
@@ -364,6 +373,7 @@ architect-library/
       subagent-delegation.md  # → ~/.claude/rules/
       settings.json           # managed keys merged into ~/.claude/settings.json
     codex/                    # generated by scripts/sync_codex_rules.sh → managed ~/.codex/AGENTS.md block
+    agy/                      # generated by scripts/sync_agy_rules.sh → ~/.gemini/config/rules/ (trigger: always_on)
     copilot/                  # generated by scripts/sync_copilot_rules.sh → concatenated ~/.copilot/copilot-instructions.md
       response-style.md
       edit-scope.md
@@ -378,8 +388,11 @@ architect-library/
     AGENT-SKILL-INSTALL.md
     AGENTS.md
   scripts/
-    install_library.sh        # skills + agents + Cursor rules + Copilot always-on instruction
+    install_library.sh        # skills + agents + user rules for Cursor, Copilot, Claude, Codex, Antigravity
     sync_copilot_rules.sh     # regenerate user-rules/copilot/ from user-rules/cursor/ (--check for drift)
+    sync_codex_rules.sh       # regenerate user-rules/codex/ from user-rules/cursor/ (--check for drift)
+    sync_claude_rules.sh      # regenerate user-rules/claude/ from user-rules/cursor/ (--check for drift)
+    sync_agy_rules.sh         # regenerate user-rules/agy/ from user-rules/cursor/ (--check for drift)
     install_deps.sh           # all | excalidraw | office | office-system | pdf
     vendor_excalidraw.sh
     vendor_excalidraw/
@@ -444,17 +457,20 @@ architect-library/
       SKILL.cursor.md
       SKILL.copilot.md
       SKILL.codex.md
+      SKILL.agy.md
       README.md
     context7-docs/
       SKILL.cursor.md
       SKILL.copilot.md
       SKILL.codex.md
+      SKILL.agy.md
       README.md
     notion-mcp-ops/
       SKILL.cursor.md
       SKILL.copilot.md
       SKILL.claude.md
       SKILL.codex.md
+      SKILL.agy.md
       README.md
       references/
     wiz-code-scan/
@@ -462,6 +478,7 @@ architect-library/
       SKILL.copilot.md
       SKILL.claude.md
       SKILL.codex.md
+      SKILL.agy.md
       README.md
       scripts/
     box-images/
@@ -521,7 +538,13 @@ Codex (explicit selection):
 bash scripts/install_library.sh all codex
 ```
 
-All four editors:
+Antigravity (`agy`, explicit selection):
+
+```bash
+bash scripts/install_library.sh all agy
+```
+
+All five editors:
 
 ```bash
 bash scripts/install_library.sh all all
@@ -539,21 +562,25 @@ bash scripts/install_library.sh rules copilot    # Copilot always-on instruction
 bash scripts/install_library.sh all cursor project   # per-project copy
 bash scripts/install_library.sh rules codex      # Codex user instructions; skills must already be installed
 bash scripts/install_library.sh all codex project    # project skills and agents only
+bash scripts/install_library.sh rules agy        # Antigravity user rules; skills must already be installed
+bash scripts/install_library.sh all agy project      # project skills and agents only
 ```
 
 **Global targets:**
 
-| Library | Cursor | Copilot | Claude Code | Codex |
-|---------|--------|---------|-------------|-------|
-| Skills | `~/.cursor/skills/<name>/` | `~/.copilot/skills/<name>/` | `~/.claude/skills/<name>/` | `~/.agents/skills/<name>/` |
-| Agents | `~/.cursor/agents/<name>.md` | `~/.copilot/agents/<name>.agent.md` | `~/.claude/agents/<name>.md` | `~/.codex/agents/<name>.toml` |
-| User-global rules | `~/.cursor/rules/<name>.mdc` | `~/.copilot/copilot-instructions.md` | `~/.claude/rules/<name>.md`, managed keys in `~/.claude/settings.json` | `~/.codex/AGENTS.md` (managed block) |
+| Library | Cursor | Copilot | Claude Code | Codex | Antigravity (`agy`) |
+|---------|--------|---------|-------------|-------|---------------------|
+| Skills | `~/.cursor/skills/<name>/` | `~/.copilot/skills/<name>/` | `~/.claude/skills/<name>/` | `~/.agents/skills/<name>/` | `~/.gemini/config/skills/<name>/` |
+| Agents | `~/.cursor/agents/<name>.md` | `~/.copilot/agents/<name>.agent.md` | `~/.claude/agents/<name>.md` | `~/.codex/agents/<name>.toml` | `~/.gemini/config/agents/<name>.md` |
+| User-global rules | `~/.cursor/rules/<name>.mdc` | `~/.copilot/copilot-instructions.md` | `~/.claude/rules/<name>.md`, managed keys in `~/.claude/settings.json` | `~/.codex/AGENTS.md` (managed block) | `~/.gemini/config/rules/<name>.md` |
 
-Codex respects `CODEX_HOME` for agents and `AGENTS.md`; user skills stay under `~/.agents/skills/`. Codex installation needs Python 3, with no extra Python packages. Its six instruction fragments in `user-rules/codex/` are generated from the existing Cursor rules by `bash scripts/sync_codex_rules.sh`. The installer preserves personal instructions outside the managed block and checks conflicts before writing. Project installs use `.agents/skills/` and `.codex/agents/`, leaving project `AGENTS.md` untouched. Cursor and VS Code Copilot also read `.agents/skills/`, so they list the skills twice after a Codex install; the three Codex variant skills are marked Codex only.
+Codex respects `CODEX_HOME` for agents and `AGENTS.md`; user skills stay under `~/.agents/skills/`. Codex installation needs Python 3, with no extra Python packages. Its six instruction fragments in `user-rules/codex/` are generated from the existing Cursor rules by `bash scripts/sync_codex_rules.sh`. The installer preserves personal instructions outside the managed block and checks conflicts before writing. Project installs use `.agents/skills/` and `.codex/agents/`, leaving project `AGENTS.md` untouched. Cursor, VS Code Copilot, and Antigravity also read `.agents/skills/`; the Codex variant skills are marked Codex only so other editors use their own copy.
 
 Claude Code rules in `user-rules/claude/` are generated from the same Cursor rules by `bash scripts/sync_claude_rules.sh`. A global install copies them to `~/.claude/rules/<name>.md`, which Claude Code loads in every project. The hand-written Claude Code-only rule in `user-rules/claude-only/` is copied with them, and the keys in `user-rules/claude-only/settings.json` are merged into `~/.claude/settings.json` (Python 3 required). The installer does not touch `~/.claude/CLAUDE.md`, other files in `~/.claude/rules/`, or other settings keys. Project installs do not write `.claude/rules/` or `.claude/settings.json`.
 
-Reload Cursor, VS Code, or Claude Code after installation. Skills appear as slash commands (`/word-document`, etc.). Custom agents appear in the agent picker (`code-review`, `security-auditor`, `/code-review` on Cursor). Cursor user-global rules apply in new agent chats. The Copilot always-on file applies in new Copilot Agent Host chats.
+Antigravity (`agy`) rules in `user-rules/agy/` are generated from the same Cursor rules by `bash scripts/sync_agy_rules.sh` with `trigger: always_on` YAML frontmatter. A global install copies skills, custom agents, and rules to `~/.gemini/config/` (shared by Antigravity CLI, App, and IDE/extensions), removes legacy `review-handoff-reconciliation.md`, and preserves personal skills, agents, rules, and `AGENTS.md`/`GEMINI.md`. Project installs write `.agents/skills/` and `.agents/agents/` only and do not write `.agents/rules/`. Because Codex and Antigravity share `.agents/skills/` in project scope, install one of `codex` or `agy` per project when you want a specific editor's variant skills there.
+
+Reload Cursor, VS Code, or Claude Code after installation (in Antigravity, run `/skills reload` or start a new conversation). Skills appear as slash commands (`/word-document`, etc.). Custom agents appear in the agent picker (`code-review`, `security-auditor`, `/code-review` on Cursor, `/agents` in Antigravity). Cursor user-global rules apply in new agent chats. The Copilot always-on file applies in new Copilot Agent Host chats.
 
 See [`docs/AGENT-SKILL-INSTALL.md`](docs/AGENT-SKILL-INSTALL.md) for verification steps and common mistakes.
 
@@ -705,8 +732,12 @@ Those agents return ledger entries to the parent, which records them under `/tmp
 
 The six user rules keep the Cursor policies: response style, edit scope, branch
 strategy, review handoff, documentation lookup, and temporary validators. Edit
-`user-rules/cursor/`, then regenerate both Codex and Copilot fragments. Do not
+`user-rules/cursor/`, then run all four rule sync scripts. Do not
 edit generated fragments or the managed global instruction block directly.
+
+### Antigravity (`agy`)
+
+Antigravity reads `~/.gemini/config/` across the CLI (`agy`), App, and IDE/extensions. Rules in `~/.gemini/config/rules/` apply automatically on the next turn. Run `/skills reload` in the CLI (or start a new conversation) to refresh slash commands such as `/word-document` and `/wiz-code-scan`. Select custom agents from `/agents`, launch directly with `agy --agent code-review` or `agy --agent security-auditor`, or let the main agent delegate to them via `invoke_subagent`.
 
 ### Claude Code / OpenCode
 
@@ -763,6 +794,7 @@ python3 -m unittest discover -s scripts -p 'test_install_library.py'
 bash scripts/sync_copilot_rules.sh --check
 bash scripts/sync_codex_rules.sh --check
 bash scripts/sync_claude_rules.sh --check
+bash scripts/sync_agy_rules.sh --check
 ```
 
 Smoke checks after [first-time preparation](#first-time-preparation-one-time-per-machine):

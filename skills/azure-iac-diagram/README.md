@@ -12,7 +12,7 @@ No runtime of its own. Rendering uses the Excalidraw renderer set up for `excali
 bash scripts/install_deps.sh excalidraw
 ```
 
-Installed with the library for Cursor, VS Code Copilot, Claude Code, and Codex:
+Installed with the library for Cursor, VS Code Copilot, Claude Code, Codex, and Antigravity (`agy`):
 
 ```bash
 bash scripts/install_library.sh all cursor
