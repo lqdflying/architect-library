@@ -2,12 +2,12 @@
 name: notion-mcp-ops
 description: >-
   Authoritative reference for operating Notion via the Notion MCP — CRUD operations,
-  content formatting (callouts, tables, toggles, code blocks), and failure-avoidance
-  patterns. Use whenever you need to create, read, update Notion pages; format content
-  with callouts, tables, toggles, or code blocks; troubleshoot silent update failures or
-  content absorption bugs; or design multi-step Notion editing workflows. Trigger when the
-  user mentions Notion, update my notes, add to the page, create a new page, callout,
-  notion table, or references any Notion page ID.
+  content formatting (callouts, tables, toggles, code blocks), file attachments, and
+  failure-avoidance patterns. Use whenever you need to create, read, update Notion pages;
+  format content with callouts, tables, toggles, or code blocks; attach a file or image;
+  troubleshoot update misses or content round-trip bugs; or design multi-step Notion
+  editing workflows. Trigger when the user mentions Notion, update my notes, add to the
+  page, create a new page, callout, notion table, or references any Notion page ID.
 ---
 
 # Notion MCP Operations (VS Code Copilot)
@@ -20,16 +20,17 @@ Use the **Notion MCP server** for all Notion workspace operations. Training-data
 
 | Reference | When |
 |-----------|------|
-| [references/formatting.md](references/formatting.md) | Callouts, tables, toggles, code blocks, headings |
-| [references/failure-modes.md](references/failure-modes.md) | Silent failures, anchors, multi-step edits |
-| `notion://docs/enhanced-markdown-spec` | Before writing unfamiliar Markdown — fetch via `notion-fetch` |
+| [references/formatting.md](references/formatting.md) | Callouts, tables, toggles, citations, images, diagrams |
+| [references/failure-modes.md](references/failure-modes.md) | Missed updates, anchors, JSON types, attachments, query shape |
+| `notion://docs/notion-flavored-markdown-spec` | Before writing unfamiliar Markdown — fetch via `notion-fetch` |
 
 ## When to use
 
 - Create, read, update Notion pages or database entries
 - Search workspace or query databases
 - Format Notion content (callouts, tables, toggles)
-- Troubleshoot updates that appear to succeed but change nothing
+- Attach a file or image. Draw a diagram with `excalidraw-diagram`; for an Azure IaC project diagram, use `azure-iac-diagram`, then attach the PNG
+- Troubleshoot an update that missed or came back in a different Markdown form
 - Multi-step page edits (renumbering, restructuring, cross-references)
 
 ## When NOT to use
@@ -47,8 +48,8 @@ Use the **Notion MCP server** for all Notion workspace operations. Training-data
 | `notion-fetch` | Read page, database, or data-source schema; fetch docs via `notion://docs/*` URIs |
 | `notion-create-pages` | Create one or more pages under a parent or as workspace private pages |
 | `notion-update-page` | Update properties, content (`update_content`, `insert_content`, `replace_content`), templates, verification |
-| `notion-search` | Keyword search across workspace |
-| `notion-query-data-sources` | Query database entries with filters |
+| `notion-search` | Keyword search. Pass `page_size` as a number. Omit filters and sort unless the request needs them. |
+| `notion-query-data-sources` | Query rows, SQL, or a view. Put the arguments inside `data`. |
 
 ### Secondary
 
@@ -58,22 +59,29 @@ Use the **Notion MCP server** for all Notion workspace operations. Training-data
 | `notion-duplicate-page` | Duplicate a page |
 | `notion-create-comment` | Add comments on pages or specific content |
 | `notion-get-comments` | Read discussion threads |
-| `notion-create-attachment` | Upload files for embed/file blocks |
+| `notion-create-file-upload` | Prepare one short-lived upload for a local file. POST the file once, then insert the returned Markdown. |
+| `notion-create-attachment` | Attach a finished upload (`source_file_id`), a small text file (`content`), or a direct public HTTPS URL (`source_url`) |
+| `notion-get-file-download-urls` | Resolve `notion-file-block://` references. Do not print the signed URLs. |
+| `notion-delete-pages` | Trash pages the user explicitly named, and only after confirmation |
+| `notion-delete-databases` | Trash databases the user explicitly named, and only after confirmation |
 | `notion-get-async-task` | Poll async create/update tasks |
+| `notion-get-tool-access` | Diagnose access. Not a precheck for a routine search. |
 
 ## Golden rule: fetch before you write
 
 **Every update workflow starts with a fetch.** This is not optional.
 
-`update_content` uses exact string matching (`old_str`). If `old_str` differs by even one character from the live page, the update **fails silently** — no error, no change.
+`update_content` matches `old_str` exactly. Copy it from the fetch you just made. A replacement that matches nothing is returned in `warnings`. The call fails when no content-changing operation matches. Pass booleans and numbers as JSON booleans and numbers (`false`, `10`), not strings.
 
 ```
 WORKFLOW (every time):
-1. notion-fetch     (current content)
-2. Copy exact anchors from fetched output
-3. notion-update-page (apply changes)
-4. notion-fetch     (verify — mandatory for structural edits)
+1. notion-fetch          (current content)
+2. Copy exact anchors from that fetch
+3. notion-update-page    (apply changes)
+4. Read warnings. Re-fetch when a warning is set, the edit changes structure or an image, or the next edit needs the saved Markdown.
 ```
+
+One retry. If the update errors or warns that nothing matched, fetch again and retry once with the current text. A second miss: stop and tell the user.
 
 ## MCP invocation pattern
 
@@ -87,7 +95,7 @@ For the Markdown spec:
 
 ```
 #mcp_notion_notion-fetch({
-  "id": "notion://docs/enhanced-markdown-spec"
+  "id": "notion://docs/notion-flavored-markdown-spec"
 })
 ```
 
@@ -155,10 +163,10 @@ Also useful:
 ```json
 { "id": "collection://<data-source-id>" }
 { "id": "self" }
-{ "id": "notion://docs/enhanced-markdown-spec" }
+{ "id": "notion://docs/notion-flavored-markdown-spec" }
 ```
 
-Fetched content may differ from what you originally wrote — Notion escapes `>`, `[`, `]`, backticks internally. **Never use memory as `old_str`.**
+Fetched content may differ from what you wrote. Notion stores some characters escaped, such as `\>` inside a callout. Copy those page escapes. Do not add a second escape layer from the fetch serialization, and do not match a citation token, a generated link, or a whole table. **Never use memory as `old_str`.**
 
 ## Update — `notion-update-page`
 
@@ -183,10 +191,11 @@ Commands: `update_properties`, `update_content`, `insert_content`, `replace_cont
 
 Rules:
 
-- `old_str` must match **exactly one** location by default. Zero or multiple matches → failure (often silent).
+- `old_str` must match exactly one location by default. Zero matches are reported in `warnings` unless every operation misses, which fails the call. Multiple matches fail that operation unless `replace_all_matches` is true.
 - Use `replace_all_matches: true` only when every occurrence should change.
 - Batch related edits in one call via multiple `content_updates` entries.
-- Re-fetch before the next edit on the same page — prior fetch is stale after any successful update.
+- Re-fetch before the next content edit on the same page. A successful update makes the previous fetch stale.
+- Do not send `properties` on a content command. `properties` belongs to `update_properties`.
 
 ### `insert_content` — prepend or append
 
@@ -199,7 +208,7 @@ Rules:
 }
 ```
 
-Omit `position` or use `{ "type": "end" }` to append.
+Omit `position` or use `{ "type": "end" }` to append. To place new blocks beside an existing block, set `position` to `{ "type": "after_content", "anchor": "..." }` or `{ "type": "before_content", "anchor": "..." }`. Copy `anchor` from the start of the fetched line, including its list or heading syntax.
 
 ### `replace_content` — full rewrite
 
@@ -207,13 +216,13 @@ Omit `position` or use `{ "type": "end" }` to append.
 {
   "page_id": "<page-id>",
   "command": "replace_content",
-  "new_str": "# Section 1\n\nEntire new body..."
+  "new_str": "## Section 1\n\nEntire new body..."
 }
 ```
 
-Use when structural reorganization, escaping mismatches, or many overlapping edits make `update_content` unreliable. Include all content you want to keep. Preserve child pages/databases with `<page url="...">` / `<database url="...">` from fetch output.
+Use when structural reorganization or many overlapping edits make `update_content` unreliable. Include all content you want to keep. Preserve child pages and databases with `<page url="...">` / `<database url="...">` from the fetch. If the tool lists children that would be deleted, show that list and wait. Set `allow_deleting_content` to `true` only after the user confirms.
 
-Prefer `update_content` or `insert_content` for small edits — full replace is slower and hits async limits more often.
+Prefer `update_content` or `insert_content` for small edits. Full replace is slower and hits async limits more often.
 
 ### `update_properties`
 
@@ -230,18 +239,21 @@ Use property names from the fetched database schema.
 
 ## Delete
 
-No MCP delete tool. Delete or trash pages manually in Notion UI, or use `notion-move-pages` to reorganize.
+Trash a page only when the user explicitly asks to delete that page. Call `notion-delete-pages` with `page_ids`. Without `user_confirmed: true` the tool deletes nothing and returns what would be trashed. Show that list and retry only after the user confirms. Trash a database with `notion-delete-databases` and `database_ids` under the same rule. Removing content inside a page is `notion-update-page`, not delete. `notion-move-pages` changes the parent and does not trash the page.
 
 ## Pre-flight checklist
 
 Before any Notion operation:
 
 - [ ] Fetched current page content? (mandatory for updates)
-- [ ] `old_str` copied from fetch output, not memory?
+- [ ] `old_str` copied from that fetch, a unique sentence, not a citation token or a whole table?
 - [ ] Using `<callout>` tags, not `>` blockquotes? (see [formatting.md](references/formatting.md))
-- [ ] Using HTML `<table>` syntax, not pipe tables?
+- [ ] Plain table as a pipe table, styled table as `<table>`, and an existing table edited in the form fetch returned?
+- [ ] Toggle written as `<toggle>`, not `<details>`?
+- [ ] Booleans and numbers passed as JSON booleans and numbers?
 - [ ] For create: `data_source_id` parent for database rows?
 - [ ] For create: title property name from fetched schema?
 - [ ] Headings start at H2 (`##`), not H1?
 - [ ] Escaped `>` as `\>` inside callouts?
-- [ ] Will verify with fetch after important edits?
+- [ ] File insert uses the markdown returned by the upload, with no `alt` attribute?
+- [ ] `allow_deleting_content` and trash left unset unless the user confirmed?

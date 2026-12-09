@@ -62,7 +62,7 @@ class InstallLibraryTests(unittest.TestCase):
         for source in (self.repo / "skills").iterdir():
             if not source.is_dir():
                 continue
-            if editor == "claude" and source.name in ("mcp-tool-rules", "context7-docs", "notion-mcp-ops"):
+            if editor == "claude" and source.name in ("mcp-tool-rules", "context7-docs"):
                 self.assertFalse((directory / source.name).exists())
                 continue
             shared = source / "SKILL.md"
@@ -75,8 +75,6 @@ class InstallLibraryTests(unittest.TestCase):
             self.assertEqual(list(installed.glob("SKILL.*.md")), [])
         for relative in ("_shared/office-tools/office_tools.py", "word-document/references/docx-guide.md",
                          "notion-mcp-ops/references/formatting.md"):
-            if editor == "claude" and relative.startswith("notion-"):
-                continue
             self.assertEqual((directory / relative).read_bytes(), (self.repo / "skills" / relative).read_bytes())
 
     def test_codex_global_preserves_personal_content_and_other_editors(self):
