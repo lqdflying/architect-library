@@ -14,7 +14,7 @@ A skill install writes a single `SKILL.md`.
 
 Use one `skills/<name>/SKILL.md` and add the folder to `SKILL_BUNDLE`.
 
-The installer copies that folder unchanged to Cursor, Copilot, Claude Code, and Codex. One file may name each editor's install path. `pdf-document` and `iac-handoff-pdf` do this.
+The installer copies that folder unchanged to Cursor, Copilot, Claude Code, Codex, and Antigravity (`agy`). One file may name each editor's install path. `pdf-document` and `iac-handoff-pdf` do this.
 
 Keep one `SKILL.md` when the skill only mentions MCP. `excalidraw-diagram` does this.
 
@@ -22,11 +22,11 @@ An editor-only install hook needs an installer change.
 
 ### Editor-variant skill
 
-Write `SKILL.cursor.md`, `SKILL.copilot.md`, and `SKILL.codex.md`. Do not also commit `SKILL.md`. Keep the bundle string identical in [`.cursor/rules/architect-library-patch.mdc`](../.cursor/rules/architect-library-patch.mdc).
+Write `SKILL.cursor.md`, `SKILL.copilot.md`, `SKILL.codex.md`, and `SKILL.agy.md`. Do not also commit `SKILL.md`. Keep the bundle string identical in [`.cursor/rules/architect-library-patch.mdc`](../.cursor/rules/architect-library-patch.mdc).
 
-A variant with those three files goes in `EDITOR_VARIANT_SKILLS`. Claude Code does not receive that list.
+A variant with those four files goes in `EDITOR_VARIANT_SKILLS`. Claude Code does not receive that list.
 
-A variant that also has `SKILL.claude.md` goes in `SKILL_BUNDLE`. That install path renames `SKILL.<editor>.md` for all four editors. Mark the Codex file Codex-only, because Cursor and Copilot also load `~/.agents/skills/`.
+A variant that also has `SKILL.claude.md` goes in `SKILL_BUNDLE`. That install path renames `SKILL.<editor>.md` for all five editors. Mark the Codex file Codex-only, because Cursor, Copilot, and Antigravity also load `~/.agents/skills/`.
 
 On install, the matching file is renamed to `SKILL.md` and the other `SKILL.*.md` files are deleted.
 
@@ -40,7 +40,7 @@ When you change a variant, put a shared step in `references/` instead of pasting
 
 | Skill | What differs |
 |:------|:-------------|
-| `mcp-tool-rules` | Output file (`.mdc`, `.instructions.md`, or `.agents/mcp-tools/` plus an `AGENTS.md` block) and the discovery path |
+| `mcp-tool-rules` | Output file (`.mdc`, `.instructions.md`, `.agents/mcp-tools/` plus an `AGENTS.md` block, or `.agents/rules/*.md`) and the discovery path |
 | `context7-docs` | MCP server name and call syntax |
 | `notion-mcp-ops` | MCP server name and call syntax, including a Claude Code file. Installed from `SKILL_BUNDLE` |
 | `wiz-code-scan` | MCP call, including a Claude Code file. Shared report files live in `scripts/`. Installed from `SKILL_BUNDLE` |
@@ -51,7 +51,7 @@ Decide shared or editor-variant above before creating files.
 
 Create `skills/<skill-name>/` with at minimum:
 
-- [ ] `SKILL.md`, or `SKILL.cursor.md` + `SKILL.copilot.md` + `SKILL.codex.md` — YAML `name` + **`description`** (include completion criteria)
+- [ ] `SKILL.md`, or `SKILL.cursor.md` + `SKILL.copilot.md` + `SKILL.codex.md` + `SKILL.agy.md` — YAML `name` + **`description`** (include completion criteria)
 - [ ] `README.md` — human setup summary; an editor-variant README names the server or output file per editor
 - [ ] `references/` — guides agents load from “Load First” in the skill file; shared steps for an editor-variant skill live here
 
@@ -60,7 +60,7 @@ Update **agent guidance** (all that apply):
 - [ ] [`.cursor/rules/`](../.cursor/rules/) — execution row, deps if needed
 - [ ] [AGENT-SKILL-INSTALL.md](AGENT-SKILL-INSTALL.md) — skill table, execution rules
 - [ ] [README.md](../README.md) — Skills table, documentation map
-- [ ] [scripts/install_library.sh](../scripts/install_library.sh) — add a shared skill, or a variant that includes `SKILL.claude.md`, to `SKILL_BUNDLE`. Add a Cursor/Copilot/Codex-only variant to `EDITOR_VARIANT_SKILLS`
+- [ ] [scripts/install_library.sh](../scripts/install_library.sh) — add a shared skill, or a variant that includes `SKILL.claude.md`, to `SKILL_BUNDLE`. Add a Cursor/Copilot/Codex/Antigravity-only variant to `EDITOR_VARIANT_SKILLS`
 - [ ] Run full readiness: `bash scripts/install_deps.sh`, `bash scripts/install_deps.sh office-system`, then `bash scripts/install_library.sh all cursor` and `bash scripts/install_library.sh all copilot`
 
 If the skill uses Office tools:
@@ -77,6 +77,7 @@ Create `agents/<agent-name>/` with:
 - [ ] `cursor.header.md` — Cursor frontmatter
 - [ ] `copilot.header.md` — Copilot frontmatter
 - [ ] `claude.header.md` — Claude Code frontmatter
+- [ ] `agy.header.md` — Antigravity (`agy`) frontmatter (`mainAgent`, `subagent`, `inheritMcp`, `commandExecutionPolicy`, explicit `tools` allowlist)
 - [ ] `codex.json` — Codex name + description; shared instructions and `agents/codex-review.md` are serialized into TOML by the installer
 
 Update **agent guidance**:
@@ -113,7 +114,7 @@ Update **agent guidance**:
 
 Fragments: `user-rules/copilot/response-style.md`, `user-rules/copilot/edit-scope.md`, `user-rules/copilot/branch-strategy.md`, `user-rules/copilot/review-handoff.md`, `user-rules/copilot/docs-lookup.md`, and `user-rules/copilot/temp-validators.md`. Plain Markdown. No `alwaysApply` frontmatter. Install concatenates them, in that order, to `~/.copilot/copilot-instructions.md`.
 
-The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, then run `bash scripts/sync_copilot_rules.sh`, `bash scripts/sync_codex_rules.sh`, and `bash scripts/sync_claude_rules.sh`. Install verify runs `--check` and fails on drift.
+The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, then run `bash scripts/sync_copilot_rules.sh`, `bash scripts/sync_codex_rules.sh`, `bash scripts/sync_claude_rules.sh`, and `bash scripts/sync_agy_rules.sh`. Install verify runs `--check` and fails on drift.
 
 - [ ] New fragment: add the `cursor:copilot` name pair to `PAIRS` in [scripts/sync_copilot_rules.sh](../scripts/sync_copilot_rules.sh) and the name to `COPILOT_INSTRUCTION_FRAGMENTS`
 - [ ] Review handoff: edit the protocol in `skills/review-handoff/SKILL.md`; `review-handoff-reconciliation.mdc` stays a short trigger that points at it
@@ -127,7 +128,7 @@ The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, the
 - [ ] Every shared skill installs to `~/.agents/skills/`. An editor-variant skill follows [One skill file or one file per editor](#one-skill-file-or-one-file-per-editor): `SKILL.codex.md` is installed as `SKILL.md`, and the installer deletes the other variant files.
 - [ ] Adapt actual tool discovery, Codex configuration paths, and invocation syntax; do not copy Cursor or Copilot tool prefixes.
 - [ ] Generate all six `user-rules/codex/` fragments from Cursor sources with `bash scripts/sync_codex_rules.sh`; never hand-edit them.
-- [ ] New rule: update `PAIRS` in all three sync scripts and the instruction fragment bundles in the installer.
+- [ ] New rule: update `PAIRS` in all four sync scripts and the instruction fragment bundles in the installer.
 - [ ] Global instructions live in the marked Architect Library block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md`; preserve personal content outside it.
 - [ ] Project installs leave `AGENTS.md` untouched. A rules-only global install requires the `review-handoff` skill already present.
 - [ ] Run `bash scripts/sync_codex_rules.sh --check` and `python3 -m unittest discover -s scripts -p 'test_install_library.py'` (test runner needs Python 3.11+).
@@ -142,6 +143,15 @@ The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, the
 - [ ] Settings a Claude Code-only rule relies on go in `user-rules/claude-only/settings.json`. Global install merges those keys into `~/.claude/settings.json` (`scripts/claude_settings.py`, Python 3) and keeps every other key. Project scope does not write `.claude/settings.json`. A new key that needs a newer Claude Code raises `CLAUDE_MIN_VERSION` in `scripts/install_library.sh`.
 - [ ] A rules-only global install requires the `review-handoff` skill already present in `~/.claude/skills/`.
 - [ ] Run `bash scripts/sync_claude_rules.sh --check` and the installer tests, then `bash scripts/install_library.sh all claude` when Claude Code is the requested target.
+
+## Antigravity (`agy`) skills, agents, and user rules
+
+- [ ] Every shared skill installs to `~/.gemini/config/skills/` globally (or `.agents/skills/` in a project). Editor-variant skills ship `SKILL.agy.md` using Antigravity MCP discovery (`<appDataDir>/mcp/<server>/`, `call_mcp_tool`, eager `mcp_<server>_*`) and `.agents/rules/*.md` output.
+- [ ] Custom agents assemble `agy.header.md` + `INSTRUCTIONS.md` into `~/.gemini/config/agents/<name>.md` globally (or `.agents/agents/<name>.md` in a project). Read-only reviewers omit `edit_file` and `write_file` from `tools` and set `inheritMcp: true` and `commandExecutionPolicy: sandbox`.
+- [ ] Generate all six `user-rules/agy/` files from Cursor sources with `bash scripts/sync_agy_rules.sh`; never hand-edit them. Each file keeps YAML frontmatter with `trigger: always_on` and stays under Antigravity's 24 KB per-file rule cap.
+- [ ] Global rules install copies `user-rules/agy/*.md` to `~/.gemini/config/rules/`, deletes legacy `review-handoff-reconciliation.md`, and leaves personal rules and `AGENTS.md`/`GEMINI.md` untouched. Project scope does not write `.agents/rules/`.
+- [ ] A rules-only global install requires the `review-handoff` skill already present in `~/.gemini/config/skills/`.
+- [ ] Run `bash scripts/sync_agy_rules.sh --check` and the installer tests, then `bash scripts/install_library.sh all agy` when Antigravity is the requested target.
 
 ## New workflow step (existing skill)
 

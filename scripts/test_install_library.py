@@ -230,28 +230,37 @@ class InstallLibraryTests(unittest.TestCase):
         self.assertIn("Missing codex skill", result.stderr)
         self.assertEqual(snapshot(self.home), {})
 
-    def test_each_legacy_editor_is_isolated_and_both_excludes_codex(self):
+    def test_each_legacy_editor_is_isolated_and_both_excludes_codex_and_agy(self):
         for editor in ("cursor", "copilot", "claude"):
             self.install("all", editor)
             self.assert_skills(self.home / f".{editor}/skills", editor)
             self.assertFalse((self.home / ".agents").exists())
+            self.assertFalse((self.home / ".gemini").exists())
         self.install("all", "both")
         self.assertFalse((self.home / ".codex").exists())
+        self.assertFalse((self.home / ".gemini").exists())
         self.install("all", "all")
         self.assertTrue(self.instructions().exists())
         self.assert_skills(self.home / ".agents/skills", "codex")
-        # Cursor and Copilot also load ~/.agents/skills; the Codex variants must say they are Codex only.
+        self.assert_skills(self.home / ".gemini/config/skills", "agy")
+        self.assertTrue((self.home / ".gemini/config/agents/code-review.md").exists())
+        self.assertTrue((self.home / ".gemini/config/rules/response-style.md").exists())
+        # Cursor, Copilot, and Antigravity also load ~/.agents/skills; the Codex variants must say they are Codex only.
         for name in ("mcp-tool-rules", "context7-docs", "notion-mcp-ops", "wiz-code-scan"):
             frontmatter, body = (self.home / f".agents/skills/{name}/SKILL.md").read_text().split("\n---\n", 1)
             self.assertIn("Codex only.", frontmatter)
             self.assertIn("**Codex only.**", body)
             self.assertNotIn("Codex only", (self.home / f".cursor/skills/{name}/SKILL.md").read_text())
+            self.assertNotIn("Codex only", (self.home / f".gemini/config/skills/{name}/SKILL.md").read_text())
 
     def test_project_scope_preserves_global_legacy_files(self):
         for editor in ("cursor", "copilot", "claude"):
             legacy = self.home / f".{editor}/skills/handoff/SKILL.md"
             legacy.parent.mkdir(parents=True)
             legacy.write_text("global legacy skill")
+        agy_legacy = self.home / ".gemini/config/skills/handoff/SKILL.md"
+        agy_legacy.parent.mkdir(parents=True)
+        agy_legacy.write_text("global legacy skill")
         before = snapshot(self.home)
         self.install("all", "all", "project")
         self.assertEqual(snapshot(self.home), before)
@@ -260,6 +269,8 @@ class InstallLibraryTests(unittest.TestCase):
         self.assertFalse((self.project / ".claude/rules").exists())
         self.assertFalse((self.project / ".claude/settings.json").exists())
         self.assertFalse((self.project / "AGENTS.md").exists())
+        self.assertFalse((self.project / ".agents/rules").exists())
+        self.assertTrue((self.project / ".agents/agents/code-review.md").exists())
 
     def test_claude_rules_install_and_keep_personal_files(self):
         personal = {self.home / ".claude/CLAUDE.md": "personal instructions",
@@ -324,6 +335,89 @@ class InstallLibraryTests(unittest.TestCase):
         rules.write_text("maintainer policy")
         self.install("all", "cursor", "project", cwd=self.repo)
         self.assertEqual(rules.read_text(), "maintainer policy")
+
+    def test_agy_global_install_preserves_personal_files_and_cleans_legacy(self):
+        other = self.home / ".cursor/skills/handoff/personal.md"
+        other.parent.mkdir(parents=True)
+        other.write_text("owned by cursor")
+        personal = {
+            self.home / ".gemini/AGENTS.md": "personal root instructions",
+            self.home / ".gemini/config/AGENTS.md": "personal config instructions",
+            self.home / ".gemini/config/skills/personal/SKILL.md": "personal skill",
+            self.home / ".gemini/config/agents/personal.md": "personal agent",
+            self.home / ".gemini/config/rules/personal.md": "---\ntrigger: always_on\n---\n\npersonal rule\n",
+        }
+        for path, text in personal.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        legacy_skill = self.home / ".gemini/config/skills/newagentlink/SKILL.md"
+        legacy_skill.parent.mkdir(parents=True, exist_ok=True)
+        legacy_skill.write_text("retired skill")
+        legacy_handoff = self.home / ".gemini/config/skills/handoff/SKILL.md"
+        legacy_handoff.parent.mkdir(parents=True, exist_ok=True)
+        legacy_handoff.write_text("retired handoff")
+        legacy_rule = self.home / ".gemini/config/rules/review-handoff-reconciliation.md"
+        legacy_rule.write_text("manually copied legacy rule")
+
+        self.install("all", "agy")
+
+        self.assertEqual(other.read_text(), "owned by cursor")
+        for path, text in personal.items():
+            self.assertEqual(path.read_text(), text)
+        self.assertFalse(legacy_skill.parent.exists())
+        self.assertFalse(legacy_handoff.parent.exists())
+        self.assertFalse(legacy_rule.exists())
+        self.assert_skills(self.home / ".gemini/config/skills", "agy")
+        for name in ("code-review", "security-auditor"):
+            agent = (self.home / f".gemini/config/agents/{name}.md").read_text()
+            self.assertIn("mainAgent: true", agent)
+            self.assertIn("subagent: true", agent)
+            self.assertIn("inheritMcp: true", agent)
+            self.assertNotIn("edit_file", agent)
+            self.assertNotIn("write_file", agent)
+            self.assertIn((self.repo / f"agents/{name}/INSTRUCTIONS.md").read_text(), agent)
+        for source in (self.repo / "user-rules/agy").iterdir():
+            installed = (self.home / ".gemini/config/rules" / source.name).read_bytes()
+            self.assertEqual(installed, source.read_bytes())
+            self.assertIn(b"trigger: always_on\n", installed)
+            self.assertNotIn(b"alwaysApply", installed)
+        self.assertIn(b"~/.gemini/config/skills/review-handoff/SKILL.md",
+                      (self.home / ".gemini/config/rules/review-handoff.md").read_bytes())
+        stable = snapshot(self.home)
+        self.install("all", "agy")
+        self.assertEqual(snapshot(self.home), stable)
+
+    def test_agy_project_scope_does_not_touch_home_or_rules_and_preserves_shared_legacy(self):
+        (self.project / "AGENTS.md").write_text("project policy")
+        shared_legacy = self.project / ".agents/skills/handoff/SKILL.md"
+        shared_legacy.parent.mkdir(parents=True)
+        shared_legacy.write_text("personal shared skill")
+        before = snapshot(self.home)
+        for what in ("all", "skills", "agents", "rules"):
+            self.install(what, "agy", "project")
+        self.assertEqual(snapshot(self.home), before)
+        self.assertEqual((self.project / "AGENTS.md").read_text(), "project policy")
+        self.assertFalse((self.project / ".agents/rules").exists())
+        self.assertEqual(shared_legacy.read_text(), "personal shared skill")
+        self.assert_skills(self.project / ".agents/skills", "agy")
+        self.assertTrue((self.project / ".agents/agents/code-review.md").exists())
+        self.assertTrue((self.project / ".agents/agents/security-auditor.md").exists())
+
+    def test_agy_rules_only_missing_skill_and_drift_fail_before_writes(self):
+        result = self.install("rules", "agy", success=False)
+        self.assertIn("Missing review-handoff", result.stderr)
+        self.assertEqual(snapshot(self.home), {})
+        rule = self.repo / "user-rules/agy/edit-scope.md"
+        original = rule.read_bytes()
+        rule.write_text("stale antigravity rule")
+        result = self.install("all", "agy", success=False)
+        self.assertIn("Stale Antigravity rule", result.stdout + result.stderr)
+        self.assertEqual(snapshot(self.home), {})
+        rule.write_bytes(original)
+        (self.repo / "skills/mcp-tool-rules/SKILL.agy.md").unlink()
+        result = self.install("all", "agy", success=False)
+        self.assertIn("Missing agy skill", result.stderr)
+        self.assertEqual(snapshot(self.home), {})
 
 
 if __name__ == "__main__":

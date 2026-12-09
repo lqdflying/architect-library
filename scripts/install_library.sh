@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # Install Architect Library (skills + custom agents + user-global rules)
-# to Cursor / Copilot / Claude / Codex.
+# to Cursor / Copilot / Claude / Codex / Antigravity (agy).
 # The legacy CLI default "both" means Cursor + Copilot + Claude.
 # Generic install requests use explicit cursor and copilot commands (see AGENTS.md).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILL_BUNDLE="excalidraw-diagram word-document powerpoint-presentation spreadsheet-document pdf-document iac-handoff-pdf verification-before-completion api-and-interface-design deprecation-and-migration github-markdown security-audit review-handoff wiz-code-scan notion-mcp-ops box-images azure-iac-diagram _shared"
-# Cursor + Copilot + Codex (never Claude). SKILL.<editor>.md wins over SKILL.md.
+# Cursor + Copilot + Codex + Antigravity (never Claude). SKILL.<editor>.md wins over SKILL.md.
 EDITOR_VARIANT_SKILLS="mcp-tool-rules context7-docs"
 AGENT_BUNDLE="code-review security-auditor"
 CURSOR_RULE_BUNDLE="review-handoff-reconciliation response-style edit-scope branch-strategy docs-lookup temp-validators"
 COPILOT_INSTRUCTION_FRAGMENTS="response-style edit-scope branch-strategy review-handoff docs-lookup temp-validators"
 CODEX_INSTRUCTION_FRAGMENTS="$COPILOT_INSTRUCTION_FRAGMENTS"
 CLAUDE_RULE_BUNDLE="$COPILOT_INSTRUCTION_FRAGMENTS"
+AGY_RULE_BUNDLE="$COPILOT_INSTRUCTION_FRAGMENTS"
 # Hand-written rules in user-rules/claude-only/. They have no Cursor source.
 CLAUDE_ONLY_RULE_BUNDLE="subagent-delegation"
 # CLAUDE_CODE_SUBAGENT_EFFORT in user-rules/claude-only/settings.json needs this Claude Code version.
@@ -21,6 +22,7 @@ CLAUDE_MIN_VERSION="2.1.315"
 
 LEGACY_SKILLS="docx pptx xlsx pdf terraform-apply-fix-review terraform-commit-review terraform-apply-assistance mcp-tool-rules-copilot handoff"
 LEGACY_CURSOR_RULES="code-review-handoff response-and-edit-scope"
+LEGACY_AGY_RULES="review-handoff-reconciliation"
 
 usage() {
   cat <<'EOF'
@@ -30,20 +32,21 @@ WHAT (default: all):
   all      Install skills, agents, and supported user instructions
   skills   Install skill library only
   agents   Install custom agent library only
-  rules    Install Cursor rules, Copilot instructions, Claude rules and settings, or Codex AGENTS.md
+  rules    Install Cursor rules, Copilot instructions, Claude rules and settings, Codex AGENTS.md, or Antigravity rules
 
 EDITOR (default: both):
   both     Cursor + Copilot + Claude
-  all      Cursor + Copilot + Claude + Codex
+  all      Cursor + Copilot + Claude + Codex + Antigravity (agy)
   cursor   Cursor paths only
   copilot  Copilot paths only
   claude   Claude Code paths only (global rules and settings require Python 3 and Claude Code v2.1.315+)
   codex    Codex skills, agents, and user instructions (requires Python 3)
+  agy      Antigravity (agy) skills, agents, and user rules
 
 SCOPE (default: global):
-  global   ~/.cursor/, ~/.copilot/, ~/.claude/, ~/.agents/skills/, $CODEX_HOME (default ~/.codex)
-  project  .cursor/, .github/, .claude/, .agents/skills/, .codex/agents/ under cwd
-           Copilot, Claude, and Codex project installs do not write user instructions
+  global   ~/.cursor/, ~/.copilot/, ~/.claude/, ~/.agents/skills/, $CODEX_HOME (default ~/.codex), ~/.gemini/config/
+  project  .cursor/, .github/, .claude/, .agents/skills/, .codex/agents/, .agents/agents/ under cwd
+           Copilot, Claude, Codex, and Antigravity project installs do not write user instructions
 
 Examples:
   bash scripts/install_library.sh
@@ -52,6 +55,7 @@ Examples:
   bash scripts/install_library.sh rules cursor
   bash scripts/install_library.sh rules copilot
   bash scripts/install_library.sh all codex
+  bash scripts/install_library.sh all agy
   bash scripts/install_library.sh all all
   bash scripts/install_library.sh all both project
 EOF
@@ -68,7 +72,7 @@ case "$WHAT" in
 esac
 
 case "$EDITOR" in
-  both|all|cursor|copilot|claude|codex) ;;
+  both|all|cursor|copilot|claude|codex|agy) ;;
   global|project)
     SCOPE="$EDITOR"
     EDITOR="both"
@@ -96,7 +100,7 @@ else
 fi
 
 selected() {
-  [[ "$EDITOR" == "$1" || "$EDITOR" == "all" || ( "$EDITOR" == "both" && "$1" != "codex" ) ]]
+  [[ "$EDITOR" == "$1" || "$EDITOR" == "all" || ( "$EDITOR" == "both" && "$1" != "codex" && "$1" != "agy" ) ]]
 }
 
 cursor_skills_dir() { echo "${BASE}/.cursor/skills"; }
@@ -128,6 +132,21 @@ copilot_agents_dir() {
   fi
 }
 claude_agents_dir() { echo "${BASE}/.claude/agents"; }
+agy_skills_dir() {
+  if [[ "$SCOPE" == "project" ]]; then
+    echo "${BASE}/.agents/skills"
+  else
+    echo "${BASE}/.gemini/config/skills"
+  fi
+}
+agy_rules_dir() { echo "${BASE}/.gemini/config/rules"; }
+agy_agents_dir() {
+  if [[ "$SCOPE" == "project" ]]; then
+    echo "${BASE}/.agents/agents"
+  else
+    echo "${BASE}/.gemini/config/agents"
+  fi
+}
 
 activate_skill_variant() {
   local dir="$1" editor="$2"
@@ -141,7 +160,7 @@ install_skills_to() {
   local dest="$1"
   local editor="$2" name legacy
   mkdir -p "$dest"
-  if [[ "$editor" != "codex" ]]; then
+  if [[ "$dest" != "${BASE}/.agents/skills" ]]; then
     for legacy in $LEGACY_SKILLS; do
       rm -rf "${dest}/${legacy}"
     done
@@ -190,7 +209,10 @@ remove_retired_cursor_commands() {
 
 install_skills() {
   local editor dest
-  for editor in cursor copilot claude codex; do
+  if [[ "$SCOPE" == "project" ]] && selected codex && selected agy; then
+    echo "Note: Codex and Antigravity share ${BASE}/.agents/skills in project scope; install codex or agy alone to pick one editor's variants"
+  fi
+  for editor in cursor copilot claude codex agy; do
     selected "$editor" || continue
     dest="$("${editor}_skills_dir")"
     install_skills_to "$dest" "$editor"
@@ -346,6 +368,24 @@ install_codex_instructions() {
   codex_instructions write
 }
 
+install_agy_rules() {
+  selected agy || return 0
+  if [[ "$SCOPE" != "global" ]]; then
+    echo "Skip Antigravity user rules (project scope does not write .agents/rules/)"
+    return 0
+  fi
+  local dest name legacy
+  dest="$(agy_rules_dir)"
+  mkdir -p "$dest"
+  for legacy in $LEGACY_AGY_RULES; do
+    rm -f "${dest}/${legacy}.md"
+  done
+  for name in $AGY_RULE_BUNDLE; do
+    rm -f "${dest}/${name}.md"
+    cp -a "${REPO}/user-rules/agy/${name}.md" "${dest}/${name}.md"
+  done
+}
+
 install_agents() {
   for name in $AGENT_BUNDLE; do
     if [[ ! -d "${REPO}/agents/${name}" ]]; then
@@ -376,6 +416,11 @@ install_agents() {
       codex_agent write "$name"
     done
   fi
+  if selected agy; then
+    for name in $AGENT_BUNDLE; do
+      install_agent_file "$name" "agy.header.md" "$(agy_agents_dir)/${name}.md"
+    done
+  fi
 }
 
 # Check selected sources and Codex conflicts before touching any install target.
@@ -384,7 +429,7 @@ preflight() {
   if selected codex; then
     command -v python3 >/dev/null || { echo "Codex installation requires Python 3" >&2; return 1; }
   fi
-  for editor in cursor copilot claude codex; do
+  for editor in cursor copilot claude codex agy; do
     selected "$editor" || continue
     if [[ "$WHAT" == "all" || "$WHAT" == "skills" ]]; then
       for name in $SKILL_BUNDLE; do
@@ -449,6 +494,13 @@ preflight() {
         fi
       fi
     fi
+    if selected agy; then
+      bash "${REPO}/scripts/sync_agy_rules.sh" --check || return 1
+      if [[ "$SCOPE" == "global" && "$WHAT" == "rules" && ! -f "$(agy_skills_dir)/review-handoff/SKILL.md" ]]; then
+        echo "Missing review-handoff skill (run: bash scripts/install_library.sh skills agy)" >&2
+        return 1
+      fi
+    fi
   fi
 }
 
@@ -468,6 +520,7 @@ case "$WHAT" in
     install_copilot_instructions
     install_claude_rules
     install_codex_instructions
+    install_agy_rules
     ;;
   skills) install_skills ;;
   agents) install_agents ;;
@@ -476,6 +529,7 @@ case "$WHAT" in
     install_copilot_instructions
     install_claude_rules
     install_codex_instructions
+    install_agy_rules
     ;;
 esac
 
@@ -492,9 +546,9 @@ verify_skills_at() {
   test -f "${dir}/deprecation-and-migration/SKILL.md" || return 1
   test -f "${dir}/security-audit/SKILL.md" || return 1
   test ! -d "${dir}/newagentlink" || return 1
-  [[ "$editor" == "codex" || ! -d "${dir}/handoff" ]] || return 1
-  [[ "$editor" == "codex" || ! -d "${dir}/terraform-commit-review" ]] || return 1
-  [[ "$editor" == "codex" || ! -d "${dir}/terraform-apply-assistance" ]] || return 1
+  [[ "$dir" == "${BASE}/.agents/skills" || ! -d "${dir}/handoff" ]] || return 1
+  [[ "$dir" == "${BASE}/.agents/skills" || ! -d "${dir}/terraform-commit-review" ]] || return 1
+  [[ "$dir" == "${BASE}/.agents/skills" || ! -d "${dir}/terraform-apply-assistance" ]] || return 1
 }
 
 verify_editor_variants_at() {
@@ -505,6 +559,7 @@ verify_editor_variants_at() {
     test ! -f "${dir}/${name}/SKILL.cursor.md" || return 1
     test ! -f "${dir}/${name}/SKILL.copilot.md" || return 1
     test ! -f "${dir}/${name}/SKILL.codex.md" || return 1
+    test ! -f "${dir}/${name}/SKILL.agy.md" || return 1
   done
 }
 
@@ -530,6 +585,18 @@ verify_claude_agents() {
   test -f "${dir}/security-auditor.md" || return 1
   grep -q 'permissionMode: plan' "${dir}/code-review.md" || return 1
   grep -q 'permissionMode: plan' "${dir}/security-auditor.md" || return 1
+}
+
+verify_agy_agents() {
+  local dir="$1"
+  local name
+  for name in $AGENT_BUNDLE; do
+    test -f "${dir}/${name}.md" || return 1
+    grep -q '^mainAgent: true$' "${dir}/${name}.md" || return 1
+    grep -q '^subagent: true$' "${dir}/${name}.md" || return 1
+    grep -q '^inheritMcp: true$' "${dir}/${name}.md" || return 1
+    ! grep -qE '^[[:space:]]*-[[:space:]]*(edit_file|write_file)([[:space:]]|$)' "${dir}/${name}.md" || return 1
+  done
 }
 
 verify_copilot_instructions() {
@@ -593,6 +660,19 @@ verify_cursor_rules() {
   done
 }
 
+verify_agy_rules() {
+  local dir="$1"
+  local name legacy
+  for name in $AGY_RULE_BUNDLE; do
+    cmp -s "${REPO}/user-rules/agy/${name}.md" "${dir}/${name}.md" || return 1
+    grep -q '^trigger: always_on$' "${dir}/${name}.md" || return 1
+    ! grep -q 'alwaysApply' "${dir}/${name}.md" || return 1
+  done
+  for legacy in $LEGACY_AGY_RULES; do
+    test ! -f "${dir}/${legacy}.md" || return 1
+  done
+}
+
 verify() {
   local ok=0 name
   if [[ "$WHAT" == "all" || "$WHAT" == "skills" ]]; then
@@ -616,6 +696,10 @@ verify() {
       verify_skills_at "$(codex_skills_dir)" codex || ok=1
       verify_editor_variants_at "$(codex_skills_dir)" || ok=1
     fi
+    if selected agy; then
+      verify_skills_at "$(agy_skills_dir)" agy || ok=1
+      verify_editor_variants_at "$(agy_skills_dir)" || ok=1
+    fi
   fi
   if [[ "$WHAT" == "all" || "$WHAT" == "agents" ]]; then
     if selected codex; then
@@ -631,6 +715,9 @@ verify() {
     fi
     if selected claude; then
       verify_claude_agents "$(claude_agents_dir)" || ok=1
+    fi
+    if selected agy; then
+      verify_agy_agents "$(agy_agents_dir)" || ok=1
     fi
   fi
   if [[ "$WHAT" == "all" || "$WHAT" == "rules" ]]; then
@@ -662,6 +749,13 @@ verify() {
       if [[ "$SCOPE" == "global" ]]; then
         codex_instructions verify || ok=1
         verify_review_handoff_skill "$(codex_skills_dir)" codex || ok=1
+      fi
+    fi
+    if selected agy; then
+      bash "${REPO}/scripts/sync_agy_rules.sh" --check || ok=1
+      if [[ "$SCOPE" == "global" ]]; then
+        verify_agy_rules "$(agy_rules_dir)" || ok=1
+        verify_review_handoff_skill "$(agy_skills_dir)" agy || ok=1
       fi
     fi
   fi

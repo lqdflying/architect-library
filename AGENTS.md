@@ -24,8 +24,9 @@ The default install is **Cursor and VS Code Copilot together**.
 | **Cursor** or **VS Code Copilot** | `~/.cursor/skills/`, `~/.cursor/agents/`, `~/.cursor/rules/`, and `~/.copilot/skills/`, `~/.copilot/agents/`, `~/.copilot/copilot-instructions.md` |
 | **Claude Code** | `~/.claude/skills/`, `~/.claude/agents/`, `~/.claude/rules/`, and managed keys in `~/.claude/settings.json` |
 | **Codex** (explicit request) | `~/.agents/skills/`, `${CODEX_HOME:-$HOME/.codex}/agents/`, `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
+| **Antigravity (`agy`)** (explicit request) | `~/.gemini/config/skills/`, `~/.gemini/config/agents/`, `~/.gemini/config/rules/` |
 
-Codex and Claude are opt-in: include them only when the user requests that editor or all editors. When the user names one editor, install only that editor. Generic requests still install Cursor + Copilot.
+Codex, Claude, and Antigravity are opt-in: include them only when the user requests that editor or all editors. When the user names one editor, install only that editor. Generic requests still install Cursor + Copilot.
 
 ### 2. Runtimes (from repo root)
 
@@ -62,9 +63,10 @@ bash scripts/install_deps.sh office-system
 | **Cursor and VS Code Copilot** (default) | `bash scripts/install_library.sh all cursor` then `bash scripts/install_library.sh all copilot` |
 | **Claude Code** | `bash scripts/install_library.sh all claude` |
 | **Codex** | `bash scripts/install_library.sh all codex` |
-| All four editors (explicit user ask only) | `bash scripts/install_library.sh all all` |
+| **Antigravity (`agy`)** | `bash scripts/install_library.sh all agy` |
+| All five editors (explicit user ask only) | `bash scripts/install_library.sh all all` |
 
-**Do not** run bare `bash scripts/install_library.sh` by default — it uses the legacy `EDITOR=both` (Cursor + Copilot + Claude, without Codex). Use explicit targets; `EDITOR=all` selects all four.
+**Do not** run bare `bash scripts/install_library.sh` by default — it uses the legacy `EDITOR=both` (Cursor + Copilot + Claude, without Codex or Antigravity). Use explicit targets; `EDITOR=all` selects all five.
 
 Partial installs only when the user explicitly asks for a library subset. Still install that subset for Cursor and Copilot unless the user names one editor, for example `bash scripts/install_library.sh skills cursor` and `bash scripts/install_library.sh skills copilot`.
 
@@ -78,27 +80,28 @@ Reload the editor or open a **new agent chat**. If any runtime step failed, say 
 
 | Wrong | Right |
 |-------|-------|
-| `bash scripts/install_library.sh` with no editor arg | `all cursor` and `all copilot`; add `all claude` or `all codex` only when the user asks |
+| `bash scripts/install_library.sh` with no editor arg | `all cursor` and `all copilot`; add `all claude`, `all codex`, or `all agy` only when the user asks |
 | Install nvm/fnm because `npm` failed | Run `bash scripts/install_deps.sh node` first; only install nvm if user asks |
 | Run bare `npm install -g` before `install_deps.sh node` | Use `bash scripts/install_deps.sh` or `install_deps.sh node` — it handles Cursor-server Node + npm bootstrap |
 | Say pptxgenjs works via python-docx | **Wrong** — PPT new decks need pptxgenjs or template/XML; Word only has python-docx fallback |
 | Manual Node without sourcing env | `source scripts/architect_env.sh` so `NODE_PATH` finds `docx` / `pptxgenjs` under `~/.npm-global` |
 | Copy `skills/` into `repo/.cursor/skills/` | Source is `skills/`; install via `install_library.sh` |
 | Copy `user-rules/` into `repo/.cursor/rules/` | Cursor source is `user-rules/cursor/` → `~/.cursor/rules/`. Copilot fragments in `user-rules/copilot/` concatenate to `~/.copilot/copilot-instructions.md` |
-| Ask which editor on “install library” | Install Cursor and VS Code Copilot; add Claude or Codex only when the user asks |
+| Ask which editor on “install library” | Install Cursor and VS Code Copilot; add Claude, Codex, or Antigravity only when the user asks |
 
 ---
 
 ## Library layout (source of truth)
 
-- **Skills:** `skills/<name>/` with one `SKILL.md`, bundled in `SKILL_BUNDLE`, copied to Cursor, Copilot, Claude Code, and Codex. An editor-variant skill has `SKILL.cursor.md`, `SKILL.copilot.md`, and `SKILL.codex.md` instead. Without a Claude file it is listed in `EDITOR_VARIANT_SKILLS` and installed for Cursor, Copilot, and Codex. With `SKILL.claude.md` it stays in `SKILL_BUNDLE` and is installed for all four editors (`notion-mcp-ops`, `wiz-code-scan`). Split only when one `SKILL.md` would give another editor the wrong MCP server name, call syntax, config path, or output file. Full rule: [docs/MAINTAINING-SKILLS.md](docs/MAINTAINING-SKILLS.md#one-skill-file-or-one-file-per-editor).
-- **Custom agents:** `agents/<name>/` → `AGENT_BUNDLE`; assembled from editor headers + `INSTRUCTIONS.md`. Codex uses `codex.json` metadata + the shared body + `agents/codex-review.md` to generate read-only `.toml` agents; the parent records review ledgers.
+- **Skills:** `skills/<name>/` with one `SKILL.md`, bundled in `SKILL_BUNDLE`, copied to Cursor, Copilot, Claude Code, Codex, and Antigravity (`agy`). An editor-variant skill has `SKILL.cursor.md`, `SKILL.copilot.md`, `SKILL.codex.md`, and `SKILL.agy.md` instead. Without a Claude file it is listed in `EDITOR_VARIANT_SKILLS` and installed for Cursor, Copilot, Codex, and Antigravity. With `SKILL.claude.md` it stays in `SKILL_BUNDLE` and is installed for all five editors (`notion-mcp-ops`, `wiz-code-scan`). Split only when one `SKILL.md` would give another editor the wrong MCP server name, call syntax, config path, or output file. Full rule: [docs/MAINTAINING-SKILLS.md](docs/MAINTAINING-SKILLS.md#one-skill-file-or-one-file-per-editor).
+- **Custom agents:** `agents/<name>/` → `AGENT_BUNDLE`; assembled from editor headers (`cursor.header.md`, `copilot.header.md`, `claude.header.md`, `agy.header.md`) + `INSTRUCTIONS.md`. Codex uses `codex.json` metadata + the shared body + `agents/codex-review.md` to generate read-only `.toml` agents; the parent records review ledgers.
 - **Cursor user-global rules:** `user-rules/cursor/<name>.mdc` → `CURSOR_RULE_BUNDLE` (`review-handoff-reconciliation`, `response-style`, `edit-scope`, `branch-strategy`, `docs-lookup`, `temp-validators`); installed to `~/.cursor/rules/`. Distinct from this repo’s maintainer `.cursor/rules/`.
 - **Copilot always-on instructions:** `user-rules/copilot/{response-style,edit-scope,branch-strategy,review-handoff,docs-lookup,temp-validators}.md` are generated from `user-rules/cursor/` by `bash scripts/sync_copilot_rules.sh` (do not hand-edit) and concatenate to `~/.copilot/copilot-instructions.md` on a global Copilot install. Project scope does not write `.github/copilot-instructions.md`.
 - **Codex user instructions:** `user-rules/codex/` contains the same six fragments, generated from `user-rules/cursor/` by `bash scripts/sync_codex_rules.sh` (do not hand-edit). Global installation updates only the `architect-library` marked block in the active Codex home’s `AGENTS.md`, preserving personal text. Conflicting nonempty `AGENTS.override.md` or malformed markers fail before copying. Project scope installs `.agents/skills/` and `.codex/agents/` but never writes project `AGENTS.md`. Python 3 is required for Codex agent/instruction rendering.
 - **Claude Code user rules:** `user-rules/claude/` contains the same six fragments, generated from `user-rules/cursor/` by `bash scripts/sync_claude_rules.sh` (do not hand-edit). Global installation copies them to `~/.claude/rules/<name>.md` and leaves `~/.claude/CLAUDE.md` and other rule files untouched. Project scope does not write `.claude/rules/`.
 - **Claude Code-only rule and settings:** `user-rules/claude-only/` is hand-written and has no Cursor source. `subagent-delegation.md` (`CLAUDE_ONLY_RULE_BUNDLE`) installs to `~/.claude/rules/`: the main session chairs and reviews, subagents do the subtasks. `settings.json` holds the keys that rule relies on (`model` and the `CLAUDE_CODE_SUBAGENT_*` entries under `env`). A global install merges those keys into `~/.claude/settings.json` with `scripts/claude_settings.py` and keeps every other key. Invalid JSON or a symlinked settings file fails before copying. Python 3 is required. Claude Code v2.1.315 or later is required; an older CLI fails before copying. Project scope writes neither file.
-- **Review handoff:** the protocol is the on-demand skill `skills/review-handoff/` (all four editors, via `SKILL_BUNDLE`). The `review-handoff` rule and fragment are only its always-on trigger.
+- **Antigravity (`agy`) user rules:** `user-rules/agy/` contains the same six rules with `trigger: always_on` YAML frontmatter, generated from `user-rules/cursor/` by `bash scripts/sync_agy_rules.sh` (do not hand-edit). Global installation copies them to `~/.gemini/config/rules/<name>.md`, removes legacy `review-handoff-reconciliation.md`, and leaves personal rules and `AGENTS.md`/`GEMINI.md` untouched. Project scope installs `.agents/skills/` and `.agents/agents/` only and does not write `.agents/rules/`.
+- **Review handoff:** the protocol is the on-demand skill `skills/review-handoff/` (all five editors, via `SKILL_BUNDLE`). The `review-handoff` rule and fragment are only its always-on trigger.
 - **End-user skills/agents/rules** live in the user’s home directory after install — not in this repo’s `.cursor/skills/` (except maintainer-only `.cursor/skills/absorb-reference-materials/`)
 
 ---

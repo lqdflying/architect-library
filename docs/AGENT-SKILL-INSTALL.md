@@ -1,4 +1,4 @@
-# Agent guide: install Architect Library (Cursor / Copilot / Codex / Claude Code)
+# Agent guide: install Architect Library (Cursor / Copilot / Codex / Claude Code / Antigravity)
 
 Use this document when the user asks to install, update, or fix **skills**, **custom agents**, or **user instructions** from the **architect-library** repository. Follow it literally; do not invent alternate paths.
 
@@ -31,10 +31,11 @@ Then run both library commands:
 | **VS Code Copilot** | `bash scripts/install_library.sh all copilot` | `~/.copilot/skills/`, `~/.copilot/agents/`, `~/.copilot/copilot-instructions.md` |
 | **Claude Code** (only when the user asks) | `bash scripts/install_library.sh all claude` | `~/.claude/skills/`, `~/.claude/agents/`, `~/.claude/rules/`, managed keys in `~/.claude/settings.json` |
 | **Codex** (only when the user asks) | `bash scripts/install_library.sh all codex` | `~/.agents/skills/`, `${CODEX_HOME:-$HOME/.codex}/agents/`, `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
+| **Antigravity (`agy`)** (only when the user asks) | `bash scripts/install_library.sh all agy` | `~/.gemini/config/skills/`, `~/.gemini/config/agents/`, `~/.gemini/config/rules/` |
 
 Do **not** ask which editor, scope, subset, or runtime set to install for these trigger phrases. Install Cursor and VS Code Copilot.
 
-Codex and Claude are opt-in. If the user names one editor, install only that editor. An explicit all-editor request uses `bash scripts/install_library.sh all all`. The legacy `both` selector (also the bare command default) still means Cursor + Copilot + Claude, without Codex.
+Codex, Claude, and Antigravity are opt-in. If the user names one editor, install only that editor. An explicit all-editor request uses `bash scripts/install_library.sh all all`. The legacy `both` selector (also the bare command default) still means Cursor + Copilot + Claude, without Codex or Antigravity.
 
 Use **partial** installs (`skills`, `agents`, or `rules` only) **only** when the user explicitly asks — still for both Cursor and Copilot, for example `bash scripts/install_library.sh skills cursor` and `bash scripts/install_library.sh skills copilot`.
 
@@ -44,7 +45,7 @@ Architect Library publishes **two libraries** plus **Cursor user-global rules**:
 
 ### Skill library (`skills/`)
 
-A shared skill is one `SKILL.md` in `SKILL_BUNDLE`, copied to Cursor, Copilot, Claude Code, and Codex. `mcp-tool-rules` and `context7-docs` are editor variants in `EDITOR_VARIANT_SKILLS`: install renames `SKILL.<editor>.md` to `SKILL.md` for Cursor, Copilot, and Codex, and does not install those two for Claude Code. `notion-mcp-ops` and `wiz-code-scan` are editor variants in `SKILL_BUNDLE` because each also has `SKILL.claude.md`, so Claude Code receives them. The decision rule is [MAINTAINING-SKILLS.md](MAINTAINING-SKILLS.md#one-skill-file-or-one-file-per-editor).
+A shared skill is one `SKILL.md` in `SKILL_BUNDLE`, copied to Cursor, Copilot, Claude Code, Codex, and Antigravity (`agy`). `mcp-tool-rules` and `context7-docs` are editor variants in `EDITOR_VARIANT_SKILLS`: install renames `SKILL.<editor>.md` to `SKILL.md` for Cursor, Copilot, Codex, and Antigravity, and does not install those two for Claude Code. `notion-mcp-ops` and `wiz-code-scan` are editor variants in `SKILL_BUNDLE` because each also has `SKILL.claude.md`, so Claude Code receives them. The decision rule is [MAINTAINING-SKILLS.md](MAINTAINING-SKILLS.md#one-skill-file-or-one-file-per-editor).
 
 | Folder | Type | Required |
 |--------|------|----------|
@@ -60,10 +61,10 @@ A shared skill is one `SKILL.md` in `SKILL_BUNDLE`, copied to Cursor, Copilot, C
 | `github-markdown` | Shared skill | GitHub Flavored Markdown for READMEs, issues, PRs, discussions, wikis, and repo docs |
 | `deprecation-and-migration` | Shared skill | Deprecation and migration planning workflow |
 | `security-audit` | Shared skill | Deep multi-phase codebase security audit — parallel sub-agent hunting, adversarial validation, structured `findings.json` output |
-| `mcp-tool-rules` | Cursor + Copilot + Codex (editor variants) | Scan MCP servers and generate rule/instruction files with correct tool arguments (`.mdc` for Cursor, `.instructions.md` for Copilot, `.agents/mcp-tools/` references plus a project `AGENTS.md` trigger for Codex) |
-| `context7-docs` | Cursor + Copilot + Codex (editor variants) | Fetch current library/framework documentation via Context7 MCP instead of training data; editor variants use correct MCP server name |
-| `notion-mcp-ops` | All four editors (editor variants in `SKILL_BUNDLE`) | Notion MCP CRUD, Notion-flavored Markdown, file attachments, and fetch-before-write. Calls differ: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot, the live `mcp__<server>__notion-*` name in Claude Code; Codex discovers the available tool names |
-| `wiz-code-scan` | All four editors (editor variants in `SKILL_BUNDLE`) | Wiz IaC code-scan findings and four fix levels. Calls differ: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex |
+| `mcp-tool-rules` | Cursor + Copilot + Codex + Antigravity (editor variants) | Scan MCP servers and generate rule/instruction files with correct tool arguments (`.mdc` for Cursor, `.instructions.md` for Copilot, `.agents/mcp-tools/` references plus a project `AGENTS.md` trigger for Codex, `.agents/rules/mcp-*.md` for Antigravity) |
+| `context7-docs` | Cursor + Copilot + Codex + Antigravity (editor variants) | Fetch current library/framework documentation via Context7 MCP instead of training data; editor variants use correct MCP server name |
+| `notion-mcp-ops` | All five editors (editor variants in `SKILL_BUNDLE`) | Notion MCP CRUD, Notion-flavored Markdown, file attachments, and fetch-before-write. Calls differ: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot, the live `mcp__<server>__notion-*` name in Claude Code, `call_mcp_tool` (or eager `mcp_<server>_*`) on `notion` in Antigravity; Codex discovers the available tool names |
+| `wiz-code-scan` | All five editors (editor variants in `SKILL_BUNDLE`) | Wiz IaC code-scan findings and four fix levels. Calls differ: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex, `call_mcp_tool` (`wiz`) or eager `mcp_<server>_*` in Antigravity |
 | `box-images` | Shared skill | If the user asks to run a test in a disposable container or pod: network troubleshooting (`lqdflying/osbox`) or Azure service integration (`lqdflying/azurebox`) |
 | `azure-iac-diagram` | Shared skill | If an architecture diagram of an Azure IaC or landing-zone project is needed, or one must match the other project diagrams. Loads `excalidraw-diagram` as its base |
 | `_shared` | Support files (not a standalone skill) | **Yes** whenever Word, PowerPoint, or spreadsheet skills are installed |
@@ -120,11 +121,11 @@ MCP servers, or authenticate. Project scope installs skills and agents only;
 it does not write `AGENTS.md` or global instructions. User skills stay under
 `~/.agents/skills/` even with a custom `CODEX_HOME`.
 
-Cursor and VS Code Copilot also load `~/.agents/skills/` and project
-`.agents/skills/`, so after a Codex install they list the library skills twice.
-Shared skills are identical copies. The Codex variants of `mcp-tool-rules`,
+Cursor, VS Code Copilot, and Antigravity also load `~/.agents/skills/` and project
+`.agents/skills/`, so after a Codex install they can discover Codex skills unless
+each editor has its own copy. Shared skills are identical copies. The Codex variants of `mcp-tool-rules`,
 `context7-docs`, `notion-mcp-ops`, and `wiz-code-scan` are marked Codex only, so other editors
-use their own copy.
+use their own copy (Antigravity's `~/.gemini/config/skills/` takes priority over `~/.agents/skills/`).
 
 See official documentation for [skill discovery and invocation metadata](https://learn.chatgpt.com/docs/build-skills),
 [AGENTS.md precedence](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
@@ -177,6 +178,23 @@ on PATH, the install prints the requirement and continues. To change a model or
 effort level, edit `user-rules/claude-only/settings.json` and reinstall. Project scope does not
 write `.claude/settings.json`.
 
+### Antigravity (`agy`) user rules (`user-rules/agy/`)
+
+The same six user-rule groups are generated from the Cursor sources with
+`bash scripts/sync_agy_rules.sh`. Do not hand-edit them. The transformation
+keeps YAML frontmatter, replaces `alwaysApply: true` with `trigger: always_on`,
+changes the scope wording to Antigravity, uses `~/.gemini/config/skills/` for
+skills, and allows writes to `~/.gemini/` instead of `~/.cursor/` and
+`~/.copilot/`. `--check` fails on drift.
+
+Global installation copies each rule to `~/.gemini/config/rules/<name>.md`,
+removes legacy `review-handoff-reconciliation.md`, and leaves personal rules,
+personal skills, and `~/.gemini/AGENTS.md` / `~/.gemini/GEMINI.md` untouched.
+`~/.gemini/config/` is shared by Antigravity CLI (`agy`), Antigravity App, and
+Antigravity IDE/extensions. A `rules agy` refresh requires the installed
+`review-handoff` skill; on a fresh machine use `all agy`. Project scope installs
+`.agents/skills/` and `.agents/agents/` only and does not write `.agents/rules/`.
+
 **Source of truth:** `<repo>/skills/<name>/`, `<repo>/agents/<name>/`, `<repo>/user-rules/cursor/<name>.mdc`, and `<repo>/user-rules/copilot/{response-style,edit-scope,branch-strategy,review-handoff,docs-lookup,temp-validators}.md`  
 **Do not** copy into `<repo>/.cursor/skills/`, `<repo>/.cursor/agents/`, or `<repo>/.cursor/rules/` — use `install_library.sh`.
 
@@ -225,7 +243,7 @@ echo "OK: repo layout valid"
 | Per project | `bash scripts/install_library.sh all cursor project` | `bash scripts/install_library.sh all copilot project` |
 | All editors (explicit ask) | `bash scripts/install_library.sh all all` | same |
 
-Prefer **global** unless the user explicitly wants project-local copies. The default pair is Cursor and VS Code Copilot. Add Codex or Claude only when requested. For Codex, use the same `all`, `skills`, `agents`, or `rules` selector with `codex`; project scope supports skills and agents only.
+Prefer **global** unless the user explicitly wants project-local copies. The default pair is Cursor and VS Code Copilot. Add Codex, Claude, or Antigravity (`agy`) only when requested. For Codex and Antigravity, use the same `all`, `skills`, `agents`, or `rules` selector; project scope supports skills and agents only.
 
 ---
 
@@ -253,8 +271,8 @@ If a runtime command fails because of missing permissions, sudo, network, or npm
 | **New** user-global rule | Added under `~/.cursor/rules/` |
 | **Existing** user-global rule | File replaced |
 | **Legacy** user-global rule (`code-review-handoff.mdc`) | Removed from dest so two `alwaysApply` protocols cannot load |
-| **Legacy** skill (`handoff`, `newagentlink`) | Removed from Cursor, Copilot, Claude Code, and Codex destinations. No replacement |
-| **Legacy** skills (`terraform-commit-review`, `terraform-apply-assistance`) | Removed from Cursor, Copilot, and Claude destinations. No replacement. Codex `~/.agents/skills/` is left in place, same as other legacy names |
+| **Legacy** skill (`handoff`, `newagentlink`) | Removed from Cursor, Copilot, Claude Code, and global Antigravity destinations (`newagentlink` also removed from Codex). No replacement |
+| **Legacy** skills (`terraform-commit-review`, `terraform-apply-assistance`) | Removed from Cursor, Copilot, Claude, and global Antigravity destinations. No replacement. Shared `.agents/skills/` (Codex global/project and Antigravity project) is left in place, same as other legacy names |
 | **Legacy** Cursor commands (`~/.cursor/commands/handoff.md`, `~/.cursor/commands/newagentlink.md`) | Removed |
 
 Repo rule (Cursor): [`.cursor/rules/architect-library-patch.mdc`](../.cursor/rules/architect-library-patch.mdc).  
@@ -264,19 +282,21 @@ Copilot rule: [`.github/instructions/update-library.instructions.md`](../.github
 
 ## Step 3: Global install targets
 
-| Library | Cursor | Copilot | Claude (optional) | Codex (optional) |
-|---------|--------|---------|-------------------|------------------|
-| Skills | `~/.cursor/skills/<name>/` | `~/.copilot/skills/<name>/` | `~/.claude/skills/<name>/` | `~/.agents/skills/<name>/` |
-| Agents | `~/.cursor/agents/<name>.md` | `~/.copilot/agents/<name>.agent.md` | `~/.claude/agents/<name>.md` | `${CODEX_HOME:-$HOME/.codex}/agents/<name>.toml` |
-| User-global rules | `~/.cursor/rules/<name>.mdc` | `~/.copilot/copilot-instructions.md` | `~/.claude/rules/<name>.md`, managed keys in `~/.claude/settings.json` | `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
+| Library | Cursor | Copilot | Claude (optional) | Codex (optional) | Antigravity (`agy`, optional) |
+|---------|--------|---------|-------------------|------------------|-------------------------------|
+| Skills | `~/.cursor/skills/<name>/` | `~/.copilot/skills/<name>/` | `~/.claude/skills/<name>/` | `~/.agents/skills/<name>/` | `~/.gemini/config/skills/<name>/` |
+| Agents | `~/.cursor/agents/<name>.md` | `~/.copilot/agents/<name>.agent.md` | `~/.claude/agents/<name>.md` | `${CODEX_HOME:-$HOME/.codex}/agents/<name>.toml` | `~/.gemini/config/agents/<name>.md` |
+| User-global rules | `~/.cursor/rules/<name>.mdc` | `~/.copilot/copilot-instructions.md` | `~/.claude/rules/<name>.md`, managed keys in `~/.claude/settings.json` | `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` | `~/.gemini/config/rules/<name>.md` |
 
 ### Per project (only when asked)
 
-| Library | Cursor | Copilot | Codex |
-|---------|--------|---------|-------|
-| Skills | `.cursor/skills/<name>/` | `.github/skills/<name>/` | `.agents/skills/<name>/` |
-| Agents | `.cursor/agents/<name>.md` | `.github/agents/<name>.agent.md` | `.codex/agents/<name>.toml` |
-| User-global rules | `.cursor/rules/<name>.mdc` | — (global file only; project install does not write `.github/copilot-instructions.md`) | — (project `AGENTS.md` untouched) |
+| Library | Cursor | Copilot | Codex | Antigravity (`agy`) |
+|---------|--------|---------|-------|---------------------|
+| Skills | `.cursor/skills/<name>/` | `.github/skills/<name>/` | `.agents/skills/<name>/` | `.agents/skills/<name>/` |
+| Agents | `.cursor/agents/<name>.md` | `.github/agents/<name>.agent.md` | `.codex/agents/<name>.toml` | `.agents/agents/<name>.md` |
+| User-global rules | `.cursor/rules/<name>.mdc` | — (global file only; project install does not write `.github/copilot-instructions.md`) | — (project `AGENTS.md` untouched) | — (project `.agents/rules/` untouched) |
+
+In project scope, Codex and Antigravity share `.agents/skills/`. Install `codex` or `agy` individually per project when you need that editor's variant skills in `.agents/skills/`.
 
 Project-scope from the **architect-library** clone (repo root or any subdirectory) skips user-global rules so they are not copied into maintainer `.cursor/rules/` or a nested `.cursor/rules/` under the clone.
 
@@ -316,10 +336,11 @@ Maintainer regression checks (Python 3.11+ for the test runner):
 
 ```bash
 python3 -m unittest discover -s scripts -p 'test_install_library.py'
-bash -n scripts/install_library.sh scripts/sync_codex_rules.sh scripts/sync_claude_rules.sh
+bash -n scripts/install_library.sh scripts/sync_codex_rules.sh scripts/sync_claude_rules.sh scripts/sync_agy_rules.sh
 bash scripts/sync_copilot_rules.sh --check
 bash scripts/sync_codex_rules.sh --check
 bash scripts/sync_claude_rules.sh --check
+bash scripts/sync_agy_rules.sh --check
 ```
 
 **Library copy** (required) — skills and agents paths. **Artifact runtimes** (optional for install, required for delivery) — npm globals, python-docx, LibreOffice.
@@ -433,6 +454,7 @@ The install script runs **library** checks automatically for the `EDITOR` you pa
 ## Step 5: Reload the editor
 
 - **Codex:** start a fresh session; skills use `$skill-name`.
+- **Antigravity (`agy`):** rules apply on the next turn; run `/skills reload` or start a new conversation for skills; open `/agents` or run `agy --agent code-review` for custom agents.
 - **Cursor:** new agent chat or reload window (skills, agents, and user-global rules reload).
 - **VS Code:** reload window.
 
@@ -453,7 +475,7 @@ The install script runs **library** checks automatically for the `EDITOR` you pa
 | **github-markdown** | Render context identified; valid GFM syntax; context-limited features avoided (e.g. no footnotes in wikis); relative in-repo links where applicable; delivery checklist in `SKILL.md` satisfied |
 | **deprecation-and-migration** | Replacement before deprecation; migration guide; zero-usage verified before removal |
 | **security-audit** | All 6 phases completed (Recon → Hunt → Validate → Report → Structured output → Independent verification); `findings.json` validates against schema (`validate-findings.cjs`); `REPORT.md` and `FINDINGS-DETAIL.md` reconciled with `findings.json`; output directory contains all artifacts |
-| **mcp-tool-rules** | MCP config read; servers presented and confirmed; tools discovered per server; editor-appropriate files generated (Cursor: `.mdc` rules, Copilot: `.instructions.md`, Codex: `.agents/mcp-tools/` references plus a managed project `AGENTS.md` trigger) with parameter tables and example calls; files validated (server names, tables, examples, frontmatter); report delivered |
+| **mcp-tool-rules** | MCP config read; servers presented and confirmed; tools discovered per server; editor-appropriate files generated (Cursor: `.mdc` rules, Copilot: `.instructions.md`, Codex: `.agents/mcp-tools/` references plus a managed project `AGENTS.md` trigger, Antigravity: `.agents/rules/mcp-*.md`) with parameter tables and example calls; files validated (server names, tables, examples, frontmatter); report delivered |
 | **context7-docs** | Library/framework docs fetched via Context7 MCP; version-specific library ID selected when applicable; query decomposed to one topic per call; source cited in response; fallback to web search or Microsoft Learn when Context7 lacks the library |
 | **notion-mcp-ops** | Notion MCP server discovered with the correct editor server name; fetch before write; anchors from that fetch; Notion-flavored Markdown (`<callout>`, pipe table or `<table>` as specified, `<toggle>`); JSON booleans and numbers; read warnings and re-fetch after a warning, a structural or image edit, or when the next edit needs the saved Markdown; one retry then stop; child deletion and trash only after explicit confirmation; property names from the fetched schema; diagrams from `excalidraw-diagram` or `azure-iac-diagram`, then attached with the returned file Markdown |
 | **wiz-code-scan** | Unresolved and ignored counts by severity compared with the Wiz page or the repository analytics; every unresolved finding of medium severity or above placed in one of four fix levels; every ignored one listed with its ignore rule; every recommended change checked against the cited file |
@@ -485,6 +507,8 @@ See [CODE-REVIEW-AGENT.md](CODE-REVIEW-AGENT.md) and [SECURITY-AUDITOR-AGENT.md]
 | Library copy (Copilot) | `bash scripts/install_library.sh all copilot` |
 | Library copy (Codex) | `bash scripts/install_library.sh all codex` |
 | Codex user instructions only | `bash scripts/install_library.sh rules codex` |
+| Library copy (Antigravity `agy`) | `bash scripts/install_library.sh all agy` |
+| Antigravity user rules only | `bash scripts/install_library.sh rules agy` |
 | Library copy (all editors) | `bash scripts/install_library.sh all all` |
 | Core runtimes | `bash scripts/install_deps.sh` |
 | LibreOffice Writer + Impress + Calc + Poppler | `bash scripts/install_deps.sh office-system` |

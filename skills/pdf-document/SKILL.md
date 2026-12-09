@@ -23,7 +23,7 @@ Run PDF Python with that project:
 uv run --project <skill-root>/references python -c "import pypdf, pdfplumber, reportlab"
 ```
 
-`<skill-root>` is `skills/pdf-document` in this repo, and `~/.cursor/skills/pdf-document`, `~/.copilot/skills/pdf-document`, `~/.claude/skills/pdf-document`, or `~/.agents/skills/pdf-document` when the skill is installed.
+`<skill-root>` is `skills/pdf-document` in this repo, and `~/.cursor/skills/pdf-document`, `~/.copilot/skills/pdf-document`, `~/.claude/skills/pdf-document`, `~/.agents/skills/pdf-document`, or `~/.gemini/config/skills/pdf-document` when the skill is installed.
 
 If that import fails, install once:
 
@@ -37,7 +37,7 @@ Optional system tools (documented in `pdf-guide.md`, not installed by default): 
 
 ## Form Fill Workflow
 
-When filling PDF forms, follow `references/forms.md` and run validation scripts under `scripts/` (uv project is `references/`). Use the installed skill root — e.g. `~/.cursor/skills/pdf-document` on Cursor, `~/.copilot/skills/pdf-document` on Copilot, `~/.claude/skills/pdf-document` on Claude Code, or `~/.agents/skills/pdf-document` on Codex:
+When filling PDF forms, follow `references/forms.md` and run validation scripts under `scripts/` (uv project is `references/`). Use the installed skill root — e.g. `~/.cursor/skills/pdf-document` on Cursor, `~/.copilot/skills/pdf-document` on Copilot, `~/.claude/skills/pdf-document` on Claude Code, `~/.agents/skills/pdf-document` on Codex, or `~/.gemini/config/skills/pdf-document` on Antigravity:
 
 ```bash
 uv run --project <skill-root>/references python <skill-root>/scripts/check_fillable_fields.py form.pdf

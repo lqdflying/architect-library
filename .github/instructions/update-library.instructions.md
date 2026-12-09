@@ -4,7 +4,7 @@
 
 Trigger: user says **install library**, install the library, patch library, refresh library, update library, install skills and agents, sync library, update architect library, update skills, refresh skills, sync skills, update agents, or similar.
 
-**You are in VS Code Copilot.** Follow **AGENTS.md** § Install library with **`all cursor` and `all copilot`**. Claude and Codex are opt-in; select only the named editor when the user specifies one. Do not install only Copilot unless the user names that editor.
+**You are in VS Code Copilot.** Follow **AGENTS.md** § Install library with **`all cursor` and `all copilot`**. Claude, Codex, and Antigravity (`agy`) are opt-in; select only the named editor when the user specifies one. Do not install only Copilot unless the user names that editor.
 
 Do **not** ask which editor, scope, library subset, or runtime set to install for trigger phrases above. Do **not** install Node.js/nvm when `npm` is missing — report the error per AGENTS.md.
 
@@ -14,6 +14,7 @@ Use partial installs only when the user explicitly asks:
 - Agents only: `bash scripts/install_library.sh agents cursor` and `bash scripts/install_library.sh agents copilot`
 - Codex: `bash scripts/install_library.sh all codex` — **only** when requested
 - Claude: `bash scripts/install_library.sh all claude` — **only** when requested
+- Antigravity (`agy`): `bash scripts/install_library.sh all agy` — **only** when requested
 - All editors: `bash scripts/install_library.sh all all` — **only** when requested
 
 ## Procedure
@@ -107,7 +108,7 @@ When Codex is requested, use `bash scripts/install_library.sh all codex` after
 the same runtime setup. Skills go to `~/.agents/skills/`; agents and the managed
 `AGENTS.md` block go to `${CODEX_HOME:-$HOME/.codex}`. The six fragments in
 `user-rules/codex/` are generated from `user-rules/cursor/` by
-`bash scripts/sync_codex_rules.sh`; do not hand-edit them. Run all three sync scripts
+`bash scripts/sync_codex_rules.sh`; do not hand-edit them. Run all four sync scripts
 with `--check` after user-rule changes. Preserve personal instructions outside
 the managed block. Project Codex installs write `.agents/skills/` and
 `.codex/agents/` only. See `docs/AGENT-SKILL-INSTALL.md` for conflict handling and
@@ -127,3 +128,14 @@ keeps every other key.
 The settings need Claude Code v2.1.315 or later; preflight fails on an older CLI.
 The installer never edits `~/.claude/CLAUDE.md`. Project Claude installs do not
 write `.claude/rules/` or `.claude/settings.json`.
+
+## Antigravity (`agy`) installation
+
+When Antigravity (`agy`) is requested, use `bash scripts/install_library.sh all agy`.
+Skills, agents, and rules go to `~/.gemini/config/skills/`, `~/.gemini/config/agents/`,
+and `~/.gemini/config/rules/`. The six rule files in `user-rules/agy/` are generated
+from `user-rules/cursor/` by `bash scripts/sync_agy_rules.sh` with `trigger: always_on`
+YAML frontmatter; do not hand-edit them. Global install removes legacy
+`review-handoff-reconciliation.md` and leaves personal rules, skills, agents, and
+`AGENTS.md`/`GEMINI.md` untouched. Project Antigravity installs write `.agents/skills/`
+and `.agents/agents/` only and do not write `.agents/rules/`.

@@ -95,7 +95,7 @@ In the round you append, restate each open **FIX** or unanswered question that i
 python3 <skill-dir>/scripts/purge_handoff.py /tmp/<topic>-handoff.md
 ```
 
-Installed skill directories: `~/.cursor/skills/review-handoff/`, `~/.copilot/skills/review-handoff/`, `~/.agents/skills/review-handoff/`, `~/.claude/skills/review-handoff/`.
+Installed skill directories: `~/.cursor/skills/review-handoff/`, `~/.copilot/skills/review-handoff/`, `~/.agents/skills/review-handoff/`, `~/.claude/skills/review-handoff/`, `~/.gemini/config/skills/review-handoff/`.
 
 The script keeps the header and the two newest rounds. It appends every older round verbatim to `/tmp/<topic>-handoff-archive.md` and removes `Purge-ready: yes`. It changes nothing when the header is not ready. A fenced `## Round` line stays inside its round, including when the closing fence has trailing spaces. If the script refuses, fix the header and run it again. Do not rewrite the ledger by hand.
 

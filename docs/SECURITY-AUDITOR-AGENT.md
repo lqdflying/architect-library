@@ -9,9 +9,10 @@ From the architect-library repo (scope to your editor):
 ```bash
 bash scripts/install_library.sh agents cursor    # Cursor → ~/.cursor/agents/
 bash scripts/install_library.sh agents copilot   # VS Code Copilot → ~/.copilot/agents/
+bash scripts/install_library.sh agents agy       # Antigravity → ~/.gemini/config/agents/
 ```
 
-Reload Cursor or VS Code after install.
+Reload Cursor or VS Code after install. Antigravity loads new agents in `/agents` or `agy --agent security-auditor`.
 
 ## Invocation
 
@@ -19,6 +20,7 @@ Reload Cursor or VS Code after install.
 |--------|-----|
 | Cursor | Agent picker → **security-auditor**, or `/security-auditor audit the auth module` |
 | Copilot | Agents dropdown → **security-auditor** |
+| Antigravity (`agy`) | `/agents` panel → **security-auditor**, `agy --agent security-auditor`, or subagent via `invoke_subagent` |
 
 ## Behavior
 
@@ -62,6 +64,7 @@ Also use built-in **WebSearch** and **WebFetch** when MCP is unavailable.
 | Cursor | `readonly: true` in assembled agent file |
 | Copilot | `disallowedTools: edit`; `agents: []` |
 | Claude Code | `permissionMode: plan`; `disallowedTools: Edit, Write, NotebookEdit, MultiEdit` |
+| Antigravity (`agy`) | `tools: [read_file, run_command, manage_task, search_web, send_message]` (no `edit_file` or `write_file`), `commandExecutionPolicy: sandbox`, `inheritMcp: true` |
 
 ## Maintainer source
 
@@ -72,6 +75,8 @@ agents/security-auditor/
   cursor.header.md
   copilot.header.md
   claude.header.md
+  agy.header.md
+  codex.json
   references/security-checklist.md
 ```
 
