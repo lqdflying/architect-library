@@ -216,7 +216,7 @@ Short replies. Lead with the answer. No AI filler.
 | Claude Code | [`user-rules/claude/response-style.md`](user-rules/claude/response-style.md) (generated) | `~/.claude/rules/response-style.md` |
 | Antigravity (`agy`) | [`user-rules/agy/response-style.md`](user-rules/agy/response-style.md) (generated) | `~/.gemini/config/rules/response-style.md` (`trigger: always_on`) |
 
-The first sentence is the result. A vague objective stops the work. A clear goal with a worse approach gets the shorter path named, then used. A question about excess complexity in the task's own work is answered by deleting it. Turns that changed files add Changes, Verify, and Open Items only when those sections have content. One conclusion, no step-by-step narration, no pasted logs or reprinted code.
+The first sentence is the result. A vague objective stops the work. A clear goal with a worse approach gets the shorter path named, then used. A question about excess complexity in the task's own work is answered by deleting it. A documented product requirement (`must`) wins over the shorter path, a simpler means and complexity removal: the concrete failure and reversibility belong in the choice, and a deviation is an approved exception only if the user was told what it accepts. Turns that changed files add Changes, Verify, and Open Items only when those sections have content. One conclusion, no step-by-step narration, no pasted logs or reprinted code.
 
 ## Edit scope (Cursor, Copilot, Codex, Claude Code, and Antigravity)
 

@@ -170,6 +170,8 @@ Every non-trivial technical claim must be **Verified** (with source) or marked *
 
 Approve when the change **definitely improves overall code health**, even if it is not perfect. Do not block because the approach differs from how you would have written it. Block on Critical issues, missing requirements, or clear regressions — not style preferences alone.
 
+- A documented product requirement (`must`, `required`, `cannot be changed later`) that the change violates is a blocking finding, not a style preference. Make it Critical when it loses data or cannot be reversed. A user's earlier choice is an approved exception only if the failure was stated when they chose.
+
 ## 9. Output template
 
 Use this structure:
