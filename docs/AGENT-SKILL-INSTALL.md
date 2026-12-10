@@ -163,8 +163,7 @@ rule files, so the rule states its own precedence in its text.
 | Key | Value | Effect |
 |-----|-------|--------|
 | `model` | `fable` | Model of the main session |
-| `env.CLAUDE_CODE_SUBAGENT_MODEL` | `claude-opus-5-5` | Model of subagents, teammates, and workflow agents. A fork keeps the main session's model |
-| `env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE` | `1` | Ignore the `model` field of a subagent definition ([subagent docs](https://code.claude.com/docs/en/sub-agents)) |
+| `env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE` | `1` | Force subagents, teammates, and workflow agents to use the main session's model ([subagent docs](https://code.claude.com/docs/en/sub-agents#run-every-subagent-on-one-model)) |
 | `env.CLAUDE_CODE_SUBAGENT_EFFORT` | `xhigh` | Default effort level of subagents and workflow agents. Does not apply to forks, forked skills, or teammates |
 
 A global `all claude` or `rules claude` install merges those keys into
