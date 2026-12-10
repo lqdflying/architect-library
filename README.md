@@ -279,7 +279,7 @@ The main session chairs the work and subagents do the subtasks. The main session
 | Rule | [`user-rules/claude-only/subagent-delegation.md`](user-rules/claude-only/subagent-delegation.md) (hand-written) | `~/.claude/rules/subagent-delegation.md` |
 | Settings | [`user-rules/claude-only/settings.json`](user-rules/claude-only/settings.json) | Merged into `~/.claude/settings.json` |
 
-The settings file sets `model` to `fable` for the main session and forces subagents to use the main session's model at `xhigh` effort through `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and `CLAUDE_CODE_SUBAGENT_EFFORT` under `env`. A fork keeps the main session's model and effort. Install overwrites those keys and keeps every other key in `~/.claude/settings.json`. Edit the source file and reinstall with `all claude` to change a value.
+The settings file leaves the main session's model unchanged. It sets `CLAUDE_CODE_SUBAGENT_MODEL` to `inherit` and forces subagents to use that model at `xhigh` effort through `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and `CLAUDE_CODE_SUBAGENT_EFFORT` under `env`. The built-in Explore agent follows the parent conversation's model. When the parent runs Fable, the provider determines its model: a Claude subscription, Anthropic Console, or `ANTHROPIC_BASE_URL` gateway uses the `opus` alias; on Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, Claude Platform on AWS, or a Claude apps gateway, it stays on Fable. A fork keeps the main session's model and effort. Install overwrites those keys and keeps every other key in `~/.claude/settings.json`. Edit the source file and reinstall with `all claude` to change a value.
 
 ## Security and review tools — when to use which
 

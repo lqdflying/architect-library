@@ -339,7 +339,7 @@ install_claude_rules() {
     rm -f "${dest}/${name}.md"
     cp -a "${REPO}/user-rules/claude-only/${name}.md" "${dest}/${name}.md"
   done
-  # subagent-delegation relies on the main and subagent models these settings select.
+  # subagent-delegation relies on the inherited main model and subagent effort these settings select.
   claude_settings write
 }
 

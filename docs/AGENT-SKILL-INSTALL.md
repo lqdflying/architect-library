@@ -162,19 +162,21 @@ rule files, so the rule states its own precedence in its text.
 
 | Key | Value | Effect |
 |-----|-------|--------|
-| `model` | `fable` | Model of the main session |
-| `env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE` | `1` | Force subagents, teammates, and workflow agents to use the main session's model ([subagent docs](https://code.claude.com/docs/en/sub-agents#run-every-subagent-on-one-model)) |
+| `env.CLAUDE_CODE_SUBAGENT_MODEL` | `inherit` | Subagents use the main session's model; Claude Code treats `inherit` the same as leaving this variable unset |
+| `env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE` | `1` | Force the inherited model onto subagents, teammates, and workflow agents |
 | `env.CLAUDE_CODE_SUBAGENT_EFFORT` | `xhigh` | Default effort level of subagents and workflow agents. Does not apply to forks, forked skills, or teammates |
+
+The built-in Explore agent follows the parent conversation's model. When the parent runs Fable, the provider determines its model: a Claude subscription, Anthropic Console account, or LLM gateway reached through `ANTHROPIC_BASE_URL` uses the `opus` alias; on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, Claude Platform on AWS, or a Claude apps gateway, it stays on Fable ([subagent docs](https://code.claude.com/docs/en/sub-agents#built-in-subagents)).
 
 A global `all claude` or `rules claude` install merges those keys into
 `~/.claude/settings.json` with `scripts/claude_settings.py` (Python 3 standard
 library). The listed keys are overwritten. Every other key stays, including
-other entries under `env`. A file that already holds the values is not
+the main session's `model` and other entries under `env`. A file that already holds the values is not
 rewritten. Invalid JSON or a symlinked settings file fails preflight before any
 library file is copied. The settings need Claude Code v2.1.315 or later. An
 older CLI fails preflight and prints `run: claude update`. When `claude` is not
-on PATH, the install prints the requirement and continues. To change a model or
-effort level, edit `user-rules/claude-only/settings.json` and reinstall. Project scope does not
+on PATH, the install prints the requirement and continues. To change the subagent
+model or effort level, edit `user-rules/claude-only/settings.json` and reinstall. Project scope does not
 write `.claude/settings.json`.
 
 ### Antigravity (`agy`) user rules (`user-rules/agy/`)

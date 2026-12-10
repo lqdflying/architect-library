@@ -280,7 +280,9 @@ class InstallLibraryTests(unittest.TestCase):
             path.write_text(text)
         settings = self.home / ".claude/settings.json"
         settings.write_text(json.dumps({"theme": "light", "model": "sonnet",
-                                        "env": {"PERSONAL": "1", "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "0"}}))
+                                        "env": {"PERSONAL": "1",
+                                                "CLAUDE_CODE_SUBAGENT_MODEL": "claude-opus-5-5",
+                                                "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "0"}}))
         self.install("all", "claude")
         for source in [*(self.repo / "user-rules/claude").iterdir(),
                        self.repo / "user-rules/claude-only/subagent-delegation.md"]:
@@ -294,9 +296,11 @@ class InstallLibraryTests(unittest.TestCase):
         managed = json.loads((self.repo / "user-rules/claude-only/settings.json").read_text())
         installed = json.loads(settings.read_text())
         self.assertEqual(installed,
-                         {"theme": "light", "model": managed["model"],
+                         {"theme": "light", "model": "sonnet",
                           "env": {"PERSONAL": "1", **managed["env"]}})
-        self.assertNotIn("CLAUDE_CODE_SUBAGENT_MODEL", installed["env"])
+        self.assertNotIn("model", managed)
+        self.assertEqual(installed["env"]["CLAUDE_CODE_SUBAGENT_MODEL"], "inherit")
+        self.assertEqual(installed["env"]["CLAUDE_CODE_SUBAGENT_MODEL_FORCE"], "1")
         stable = snapshot(self.home)
         self.install("all", "claude")
         self.assertEqual(snapshot(self.home), stable)
