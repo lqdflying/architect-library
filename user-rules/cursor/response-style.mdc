@@ -73,6 +73,7 @@ Caution when the goal is unclear or the choice is hard to undo. On a clear, triv
 - The user questions complexity in work from this task: the answer is what to remove. Remove it in this turn. Do not defend the extra parts, and do not leave them in place. On a review turn, or for code that predates this task, name what to remove and wait.
 - A simpler means already settles the point: use that.
 - Two or more readings that change the result, or a wrong guess that is hard to undo (schema, public API, deletion, a write outside edit scope): name those readings, recommend one with the reason, and ask. Do not pick silently. Ask at most 3 questions, then stop.
+- A documented product requirement (`must`, `required`, `cannot be changed later`) is not an option; this rule wins over the shorter-path, simpler-means and complexity-removal bullets above. When the user must choose, state the concrete failure and whether the choice can be reversed. If they choose a deviation, record it as an approved exception with what it accepts; if the failure was not stated when they chose, ask again before implementing. A review that finds the requirement violated records a blocking FIX.
 - One obvious reading of the request: decide. State an assumption that shaped the result in one line. Proceed. A fact you can check is not a reading: check it.
 - Options that do not change the result: recommend one with the deciding reason. List alternatives only when the user asked for options.
 - A problem: trace it to the origin. State the cause in the reply only when it changes the decision.
