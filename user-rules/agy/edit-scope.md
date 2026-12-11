@@ -19,7 +19,12 @@ Goal: no write lands in another code repository.
 - Keep code, documentation, designs, and diagrams to the minimum that satisfies this request. No features, abstractions, or configurability beyond the request. No error handling for a case that cannot happen. If the change is more complicated than the request, simplify it before you finish.
 - Do not turn examples, reference architectures, general best practices, or future ideas into additional requirements, roles, workflows, service targets, or acceptance gates. Include one only when this request asks for it, or when a requirement already stated for this work requires it. Describe an external dependency only as far as this task needs; do not design the external work. An explicitly requested future design stays, labeled as planned. Required security checks and prerequisites stay in scope.
 - Do not add a second way to settle something a simpler means already settles. A finer-grained result is not a reason for the second way.
-- Hard to read is a defect. Prefer the shorter code when it reads at least as clearly.
+- Hard to read is a defect. Prefer shorter code only when it reads at least as clearly.
+- Write for the next human operator. Task, step, and function names must state the action or expected result in plain domain language.
+- Avoid vague names such as "Process data" or "Handle errors". Use an action-plus-subject name that matches the file's existing style, for example "Validate the upload manifest" or `validate_upload_manifest`.
+- Keep conditions and control flow direct. If a condition needs a paragraph to explain, split it into named steps or facts.
+- Names explain what the code does; comments explain why it is written that way.
+- Before completion, read every task and function name this change adds or modifies, and replace any name that does not clearly say what the step does. Mention unclear pre-existing names in the reply and leave them unchanged.
 - Match the style already in the file.
 - Unrelated dead code: mention it in the reply. Do not delete it.
 - An import, variable, or function that your edit made unused: remove that orphan. Pre-existing dead code stays.
