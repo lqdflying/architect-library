@@ -1,6 +1,6 @@
 ---
 name: spreadsheet-document
-description: "Open, create, edit, or analyze spreadsheet files (.xlsx, .xlsm, .xltx, .csv, .tsv). Use the Office environment's XlsxWriter for new workbooks with cell comments. Deliver .xlsx with zero formula errors after office_tools recalc when formulas are used. Run office_tools.py share-strings after the last save. Preserve cells, formulas, and comments when recovering blank viewer output. Check the final file in the intended viewer or its importer, or report that check as unverified. Financial models, data cleanup, tabular exports. Install office + office-system for recalc. Do not use when the primary deliverable is Word, PDF, a standalone script, or a Google Sheets API integration."
+description: "Open, create, edit, or analyze spreadsheet files (.xlsx, .xlsm, .xltx, .csv, .tsv), including financial models and tabular exports. Complete workbook validation, preserve existing content and comments, and report the intended-viewer check as verified or unverified. For .xlsx delivery, recalculate formulas when present with zero errors and run share-strings after the last save and recalc. Recalculation requires office and office-system runtimes. Exclude tasks whose primary deliverable is Word, PDF, a standalone script, or a Google Sheets API integration."
 ---
 
 # Spreadsheet Creator

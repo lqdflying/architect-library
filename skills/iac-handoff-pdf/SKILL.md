@@ -1,6 +1,6 @@
 ---
 name: iac-handoff-pdf
-description: Write or update an environment handoff PDF that tells an application vendor or developer team what an IaC repository provisioned and how to use it (access, identities, network, secrets, deployment). Use when asked for an IaC, infrastructure, environment, vendor provisioning, or developer handoff document or PDF. Not the review-handoff ledger. Done when the generator script and the PDF are in the IaC repository, every value traces to applied IaC or a live query, the secret scan prints nothing, and every rendered page was viewed.
+description: Write or update an IaC environment handoff PDF for application vendors or developers when PDF is requested or selected without a conflicting format. Not the review-handoff ledger. Default to repository scripts/ and docs/, honoring authorized output paths. Done when values trace to applied IaC or live queries, the secret scan is clean, every rendered page was viewed, and artifact locations are reported. Requires uv and Poppler.
 ---
 
 # IaC Handoff PDF
@@ -25,15 +25,19 @@ For other PDF work (merge, extract, forms), use `pdf-document`. Change the topol
 
 `<skill-root>` is `skills/iac-handoff-pdf` in this repo, and `~/.cursor/skills/iac-handoff-pdf`, `~/.copilot/skills/iac-handoff-pdf`, `~/.claude/skills/iac-handoff-pdf`, `~/.agents/skills/iac-handoff-pdf`, or `~/.gemini/config/skills/iac-handoff-pdf` when installed.
 
+## Artifact locations
+
+Default to `scripts/build_<env>_handoff.py`, `scripts/pil-logo.png`, and `docs/<project>-<env>-<audience>-handoff.pdf` in the IaC repository. An explicit user-supplied PDF path overrides the default within authorized write scope. Keep the generator and logo in the repository when those writes are authorized. Otherwise place both in an authorized temporary directory and report their paths. Keep the logo beside the generator. Use the selected paths in the build and verification commands.
+
 ## Workflow
 
 1. **Scope.** Confirm the environment, the reader, the sender, and the version. If the repo already has a handoff PDF and generator for that environment, this is an update: read both, and ask whether the current version has gone to the reader. If it has, add the next version at the top of `HISTORY`. If it has not, the change goes into that version and adds no entry.
 2. **Gather facts from applied state.** Read the environment roots, their outputs, the apply guide, and the design document. Query live values that the repo does not record (read-only `terraform output`, `terraform state show`, `az ... show`). Do not run `plan` or `apply` for the handoff. List each value you will state with its source. Before you call anything pending or not confirmed, query it when it already exists, including shared platform infrastructure, or ask the user for its current state. Designed but unapplied items the sender delivers go to "What is not ready yet". A task another team owns goes to "Tasks outside <sender> scope".
 3. **Pick sections.** Walk the catalog in `references/handoff-guide.md`. Keep a section only when the environment has something for it. Order tasks the way the reader performs them.
-4. **Write the generator.** Copy `<skill-root>/scripts/handoff_template.py` to `scripts/build_<env>_handoff.py` and `<skill-root>/scripts/pil-logo.png` to `scripts/pil-logo.png` in the IaC repo, or edit the existing generator. Set `PROJECT_ENV`, `SCOPE`, `REGION`, `SENDER`, `RECIPIENT`, `AUDIENCE`, and `HISTORY`. Replace every placeholder section with real content, following the task pattern. Delete the `section()` calls you did not keep, and the first-page line that links to a deleted section: numbers and `[[key]]` references follow. An existing generator without `HISTORY` and `section(key, title, ...)` predates this template: move its text into a fresh copy, and fill the `HISTORY` entries of the versions the reader received from its git log.
-5. **Build.** `uv run --script scripts/build_<env>_handoff.py docs/<project>-<env>-<audience>-handoff.pdf`, adding `--diagram design-docs/<topology>.png` when the repo has a topology PNG. Check that PNG against the appendix rule in the guide first. Keep an existing PDF file name.
+4. **Write the generator.** Copy `<skill-root>/scripts/handoff_template.py` to `scripts/build_<env>_handoff.py` and `<skill-root>/scripts/pil-logo.png` to `scripts/pil-logo.png` in the IaC repo, or use the locations selected above. Edit the existing generator when applicable. Set `PROJECT_ENV`, `SCOPE`, `REGION`, `SENDER`, `RECIPIENT`, `AUDIENCE`, and `HISTORY`. Replace every placeholder section with real content, following the task pattern. Delete the `section()` calls you did not keep, and the first-page line that links to a deleted section: numbers and `[[key]]` references follow. An existing generator without `HISTORY` and `section(key, title, ...)` predates this template: move its text into a fresh copy, and fill the `HISTORY` entries of the versions the reader received from its git log.
+5. **Build.** `uv run --script scripts/build_<env>_handoff.py docs/<project>-<env>-<audience>-handoff.pdf`, adding `--diagram design-docs/<topology>.png` when the repo has a topology PNG. Check that PNG against the appendix rule in the guide first. Keep an existing PDF file name unless the user specifies another output path.
 6. **Verify.** Run the commands under "Verification commands" in the guide: metadata, secret scan, placeholder scan, render each page, view each PNG. Fix and rebuild until all pass.
-7. **Deliver.** Report the PDF path, the version, the page count, and the items in "What is not ready yet" and "Tasks outside <sender> scope". Commit the generator, `scripts/pil-logo.png`, and the PDF together only after the user confirms. `git add -n` must list all three; force-add one the IaC repo ignores (`*.png`, `*.pdf`) with `git add -f`. The commit message lists the content changes.
+7. **Deliver.** Report the PDF path, the version, the page count, and the items in "What is not ready yet" and "Tasks outside <sender> scope". Commit only after the user confirms. When all three artifacts are in the repository, commit the generator, logo, and PDF together. Use `git add -n` to verify the selected artifacts and `git add -f` for ignored artifacts when authorized. When any artifact is outside the repository, report its location and omit it from the commit. The commit message lists the content changes.
 
 ## Rules that are easy to skip
 
@@ -60,7 +64,7 @@ For other PDF work (merge, extract, forms), use `pdf-document`. Change the topol
 
 ## Delivery Checklist
 
-1. Generator at `scripts/build_<env>_handoff.py`, logo at `scripts/pil-logo.png`, and PDF under `docs/` in the IaC repository.
+1. Generator, logo, and PDF at the selected authorized locations, with the logo beside the generator. Report any artifact outside the IaC repository.
 2. `pdfinfo` Title and Subject show the new version.
 3. Secret scan prints nothing.
 4. Placeholder scan shows only values the reader chooses.

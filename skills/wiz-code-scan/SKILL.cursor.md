@@ -1,6 +1,6 @@
 ---
 name: wiz-code-scan
-description: Pull Wiz IaC code-scan findings and remediation for a repository through the Wiz MCP (user-wiz). Use whenever the user mentions code scan, code scanning, iac code scan, IaC scan, IaC code scanning, Wiz code scan, Wiz findings, Cloud Configuration Findings, IaC findings, or a Wiz remediation plan. Done when the unresolved and ignored counts by severity are compared with the Wiz page or the repository analytics, every unresolved finding of medium severity or above is placed in one of four fix levels, every ignored one is listed with its ignore rule, and every recommended change was checked against the cited file.
+description: Retrieve Wiz repository Infrastructure-as-Code scan findings and remediation through the Wiz MCP (user-wiz). Use for Wiz repository IaC scans, repository Cloud Configuration Findings, or their remediation plans. This skill queries repository IaC findings. Route deployed cloud posture and vulnerability requests to the appropriate tools. Done when severity counts are reconciled with Wiz repository analytics or the page, unresolved medium-or-higher findings receive fix levels, ignored findings include ignore rules, and recommendations are checked against source files.
 ---
 
 # Wiz code scan
