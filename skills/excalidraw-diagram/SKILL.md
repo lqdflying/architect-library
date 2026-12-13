@@ -1,6 +1,6 @@
 ---
 name: excalidraw-diagram
-description: Create or refine Excalidraw diagram JSON files that make visual arguments. Use when the user wants to visualize workflows, architectures, or concepts, or fix diagram readability and alignment. Every Azure service and depicted private endpoint uses its cached official icon, or a reported labeled box when no icon exists. F5, Palo Alto Networks, NGINX, Datadog, GitHub, and GitHub Actions nodes use cached Simple Icons SVGs. Use readable text, aligned icon rows, folded orthogonal routes and meaningful route colors. Keep aligned horizontal or vertical links straight. Validate bindings, icon coverage and rendered layout separately from collisions. When editing an existing .excalidraw, run the geometric collision pass before the first PNG. Keep the PNG under the 30,000-patch vision limit and inspect it.
+description: Create or refine Excalidraw diagrams when requested or selected for an architecture, workflow, or concept diagram without another requested format. Use azure-iac-diagram for its Azure IaC layout. Done when bindings, icon coverage, collisions, and rendered layout have been checked and the PNG inspected. Rendering requires the Excalidraw runtime. Use official cached Azure icons or report a labeled-box fallback when unavailable.
 ---
 
 # Excalidraw Diagram Creator
@@ -234,6 +234,14 @@ After generating or editing the JSON, you MUST run the render-view-fix loop unti
 See `references/json-schema.md` for additional schema details.
 
 ---
+
+## Icon and route requirements
+
+Use cached Simple Icons SVGs for F5, Palo Alto Networks, NGINX, Datadog, GitHub, and GitHub Actions nodes. Use readable text, aligned icon rows, folded orthogonal routes, and meaningful route colors. Keep aligned horizontal or vertical links straight. When editing an existing `.excalidraw`, run the geometric collision pass before the first PNG.
+
+## Validation requirements
+
+Use a labeled box and report the fallback when an Azure service or depicted private endpoint has no official icon. Validate bindings, icon coverage, and rendered layout separately from the geometric collision pass. Keep the rendered PNG under the 30,000-patch vision limit and inspect it.
 
 ## Quality Checklist
 

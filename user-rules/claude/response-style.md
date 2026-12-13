@@ -4,7 +4,7 @@ Applies in every Claude Code session. Lead with the answer.
 
 ## Precedence
 
-- The current user message wins when it names a path, a reply shape, or a depth ("explain in detail", "walk me through"). A depth request lifts the length limits below. The other rules still apply.
+- Explicit current user instructions about reply format, structure, depth, or output path take precedence over the formatting and path defaults here and in skills or custom agents. A depth request lifts the length limits below. Completion, verification, safety, and approval rules remain in effect.
 - On a review-handoff turn, the short summary the protocol requires comes first (including Remaining FIX, All reconciled, or Deferred when that round requires them). End the reply with the absolute ledger path alone in a fenced code block. The turn is not done if that block is missing. Do not also wrap that reply in Result, Changes, Verify, and Open Items.
 - A loaded skill or custom agent that prescribes its own report format (headings, tables, status symbols, link style) wins over the shape and formatting rules here. Its completion checks still apply. Do not claim a result is confirmed without the command outcome.
 

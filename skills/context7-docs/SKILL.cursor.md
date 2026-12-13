@@ -1,6 +1,6 @@
 ---
 name: context7-docs
-description: Fetch current library, framework, SDK, API, or CLI documentation via the Context7 MCP server instead of relying on training data. Use when the user asks about libraries, frameworks, API references, setup, configuration, version migration, library-specific debugging, or CLI tool usage. Activates for mentions of specific libraries like React, Next.js, Prisma, Express, Tailwind, Django, Terraform providers, etc.
+description: Fetch library, framework, SDK, API, or CLI documentation via Context7 when implementation or an answer needs documented behavior, configuration, version migration, or API usage. Incidental mentions do not trigger this skill. Complete the lookup using the relevant version and cite the documentation relied on, or report lookup limitations.
 ---
 
 # Fetch Library and Framework Documentation (Context7)
@@ -14,11 +14,11 @@ Activate this skill when the user:
 - Asks setup or configuration questions ("How do I configure Next.js middleware?")
 - Requests code involving libraries ("Write a Prisma query for...")
 - Needs API references ("What are the Supabase auth methods?")
-- Mentions specific frameworks or libraries (React, Vue, Svelte, Express, Tailwind, Django, Flask, Spring Boot, etc.)
+- Needs documented behavior of a specific framework or library
 - Asks about version migration ("What changed in React 19?")
 - Debugs library-specific behavior ("Why does useEffect fire twice?")
 - Needs CLI tool usage ("How do I use the Terraform CLI import command?")
-- References Terraform providers (AzureRM, AWS, GCP, Databricks, Kubernetes)
+- Needs documented behavior or schemas for a Terraform provider
 
 ## When NOT to Use
 

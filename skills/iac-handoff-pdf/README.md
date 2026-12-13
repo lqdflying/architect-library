@@ -1,6 +1,6 @@
 # iac-handoff-pdf
 
-Agent skill for the environment handoff a platform team sends to an application vendor or developer team after an IaC apply. The output is a versioned PDF built from a generator script committed in the IaC repository.
+Agent skill for the environment handoff a platform team sends to an application vendor or developer team after an IaC apply. The output is a versioned PDF built from a generator script kept in the IaC repository by default, or from an authorized temporary location when repository writes are unavailable.
 
 ## Setup
 

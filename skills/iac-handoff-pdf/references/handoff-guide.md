@@ -82,9 +82,9 @@ Each task section has four parts, in this order:
 - The version counts what the reader has received. Version 1.0 is the first handoff the reader receives, and each later send is the next version (1.1, 1.2, and so on). An edit to a version that has not gone to the reader stays in that version and adds no `HISTORY` entry. `HISTORY` holds one entry per version the reader received, plus the one being prepared. Ask the user when you do not know whether the current version has been sent. Each entry has the version, the date, and one line per change with the section it touches. The template reads the version, the revision date, and the date of version 1.0 from `HISTORY`, and the footer shows both dates.
 - Every version after 1.0 starts with "New in version N" and ends with "Version history". Keep every earlier entry. When an earlier entry links to a section that no longer exists, remove that link.
 - Send the handoff after the apply that creates what it describes. If it goes out before an apply, that item belongs in "What is not ready yet".
-- Rebuild the PDF and commit it together with the generator and `scripts/pil-logo.png`. The commit message lists the content changes, for example `Update the <PROJECT ENV> handoff to version 1.4` followed by one line per changed section.
+- Rebuild the PDF. After user confirmation, commit it together with the generator and logo when all three are in the IaC repository. Report and omit external artifacts from the commit. The commit message lists the content changes, for example `Update the <PROJECT ENV> handoff to version 1.4` followed by one line per changed section.
 
-## File layout in the IaC repository
+## Default file layout in the IaC repository
 
 | File | Purpose |
 |------|---------|
@@ -93,7 +93,7 @@ Each task section has four parts, in this order:
 | `docs/<project>-<env>-<audience>-handoff.pdf` | The built handoff. Keep an existing file name when the repo already has one. |
 | `design-docs/<topology>.png` | Existing diagram for the appendix. Do not create one for the handoff. |
 
-One generator and one PDF per environment and audience.
+One generator and one PDF per environment and audience. An explicit user-supplied PDF path overrides the default within authorized write scope. Keep the generator and logo in the repository when authorized. Otherwise place both in an authorized temporary directory, keeping the logo beside the generator. Report their locations and substitute the selected paths in build and verification commands.
 
 ## Layout
 
