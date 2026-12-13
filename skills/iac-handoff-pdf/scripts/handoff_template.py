@@ -58,7 +58,7 @@ ISSUED = HISTORY[-1][1]  # date of version 1.0
 AUDIENCE = "Internal and vendor use"
 HEADER = f"{PROJECT_ENV} infrastructure handoff for {RECIPIENT}"
 FOOTER = f"Prepared by {SENDER}, {ISSUED} · Version {VERSION}" + (f", revised {REVISED}" if REVISED != ISSUED else "")
-DIAGRAM_CAPTION = "<What the diagram shows. Addresses shown are the <ENV> allocations.>"
+DIAGRAM_CAPTION = "<Environment> · <End-to-end paths and shared dependencies shown.>"
 LOGO = pathlib.Path(__file__).resolve().with_name("pil-logo.png")
 
 
@@ -138,10 +138,6 @@ def note(text):
 
 def bullets(items):
     return [Paragraph(fmt(t), BULLET, bulletText="•") for t in items]
-
-
-def numbered(items):
-    return [Paragraph(fmt(t), BULLET, bulletText=f"{i}.") for i, t in enumerate(items, 1)]
 
 
 def keep(*flow):
@@ -250,24 +246,20 @@ def story():
     s = [
         title_block(),
         P(
-            f"{SENDER} has provisioned the {PROJECT_ENV} environment and verified it on <date>. This document hands it "
-            "over: <every topic below, in section order>. <Environments not provisioned yet.> Secret values are not included."
+            f"{SENDER} provisioned <delivered resources> for {PROJECT_ENV}. "
+            "We verified <scope of checks> on <date>. Secret values are not included."
         ),
-        P("**Not ready yet:** <item>, <item>. See section [[not-ready]]."),
-        P(f"**Outside {SENDER} scope:** <item> (<team>), <item> (<team>). See section [[other-teams]]."),
     ]
 
     if len(HISTORY) > 1:
         s += [P(f"**New in version {VERSION}**, applied on {REVISED}:"), *bullets(CHANGES)]
 
+    # Keep applicable prerequisites in order. Coordination across teams calls for the final reminder.
     s += [Spacer(1, 3), note_box("Before you start", [
-        "**1. <Cluster or VM> access: sign in to <jump host or privileged-access tool> as `<account>`.** <What is private "
-        "and the only place the reader works from.> See section [[sign-in]].",
-        "**2. Access from your own devices: request <client VPN> from <network team>.** The private endpoints in section "
-        "[[endpoints]] are not reachable from the public internet. <What to request, and from which team.>",
-        "**3. <Shared service>: contact <owning team>.** <What that team handles.>",
-        "**4. Integration troubleshooting: allow time.** Network and access changes go through the owning teams. Work with "
-        "<team> on integration issues.",
+        "**1. Use <private entry point> with `<authorized account>`.** See section [[sign-in]].",
+        "**2. Request <device or VPN access> from <network team>.** <Which private hosts require this access.>",
+        "**3. Contact <owning team> for <shared service access>.**",
+        "**4. Allow time for integration troubleshooting.** Work with <support team> to identify the issue. Network and access changes may require coordination across teams.",
     ])]
 
     s += section(
@@ -278,7 +270,8 @@ def story():
             ["Tenant ID", "`<tenant id>`"],
             ["Region", "<region> (`<region code>`)"],
             ["Resource group", "`<resource group>`"],
-            ["<Jump host or entry address>", "`<host>` (`<ip>`), <account or port>"],
+            ["Private entry point", "`<host>` (`<ip>`), <protocol and port>"],
+            ["Shared <service>", "`<verified name>` · <reader’s access scope> · <owner>"],
         ], [0.3, 0.7]),
     )
 
@@ -286,23 +279,21 @@ def story():
         "resources", "Provisioned resources",
         table([
             ["Purpose", "Name", "Configuration"],
-            ["<Purpose>", "`<resource name>`", "<Version, size and the security settings the reader relies on>. <Detail> (section [[secrets]])"],
+            ["<Purpose>", "`<resource the sender provisioned>`", "<Verified settings and limits relevant to the reader.>"],
         ], [0.17, 0.29, 0.54]),
-        P("Public network access is disabled on <resources>. <Resource> is not provisioned yet (section [[not-ready]])."),
+        P("<Current network access and any limitations on use.>"),
     )
 
     s += section(
         "endpoints", "Private endpoints and host names",
         keep(
-            P("Each host name below resolves to its private address through the central private DNS zones. Use the normal "
-              "host names, not the `privatelink` names."),
+            P("Use the normal service host names for private connections. Do not use `privatelink` host names. <Identify any shared endpoint and its owner.>"),
             table([
                 ["Host name", "Address", "Port"],
                 ["`<host name>`", "`<ip>`", "TCP <port>"],
             ], [0.56, 0.15, 0.29]),
         ),
-        P(f"<Workload> traffic leaves from `<egress address or range>`. Request any other destination your services need "
-          f"from {SENDER}."),
+        P("<Workload> traffic leaves from `<egress address or range>`. Contact <network team> for <additional destination access>."),
     )
 
     s += section(
@@ -313,8 +304,8 @@ def story():
             ["`<workload identity>`\nClient ID `<guid>`", "<application component>", "<Role> on `<scope>`"],
         ], [0.32, 0.23, 0.45]),
         *bullets([
-            "<What fails without the identity, for example: access keys and connection strings fail; use the workload identity.>",
-            f"Request any additional Azure role assignment from {SENDER}.",
+            "<Which operation requires this identity and what fails without it.>",
+            "Contact <access owner> for <required role and scope>.",
         ]),
     )
 
@@ -337,19 +328,19 @@ def story():
     )
 
     s += section(
-        "task", "<Task in the reader's work order>",
+        "task", "Use <delivered resource>",
         P("<What to do, with the exact names.>"),
         keep(
             P("Example <object>:"),
             code("""
-                <copy-ready manifest or command with real names; <placeholder> only for values the reader chooses>
+                <example within the reader’s granted access>
                 """),
         ),
         keep(
             P("After a change, check <what>. <Expected result.>"),
             code("<check command>"),
         ),
-        P("`<wrong value>` is denied because <reason>."),
+        P("<Relevant access limit or restriction.>"),
     )
 
     s += section(
@@ -362,46 +353,19 @@ def story():
 
     s += section(
         "secrets", "Secrets",
-        note_box(f"To add or change any secret in `<vault>`, submit the <request type> `<catalog name>` to {SENDER}.", [
-            f"{SENDER} enters the value.",
+        note_box(f"Submit the CSR 0705-Application Secret Onboarding to {SENDER}", [
+            "Use this request to add or change a secret in `<vault>`.",
         ]),
-        P("<Who supplies the values and who enters them.> Values are only in the vault. They are not in this document."),
+        P("<Supported reference format for the delivered workload.>"),
         table([
             ["Secret name", "Purpose", "Readable by", "Status"],
-            ["`<secret name>`", "<purpose>", "<identity>", "Entered"],
-            ["`<secret name>`", "<purpose>", "<identity>", "Waiting for your value"],
+            ["`<secret name>`", "<purpose>", "<identity>", "<verified entry status>"],
         ], [0.34, 0.28, 0.2, 0.18]),
     )
 
     s += section(
-        "settings", "Settings you own",
-        P("<Which settings the IaC sets once and the reader then owns.>"),
-        *bullets([
-            "Do not change <IaC-managed properties>. The next apply reverts them. Ask <team> instead.",
-            "If <resource> is recreated, it receives only <the IaC settings>. Restore your settings before it serves traffic.",
-        ]),
-    )
-
-    s += section(
-        "first-deployment", "Order before the first deployment",
-        *numbered([
-            "<Who> <does what>.",
-            "<Who> <does what>, then confirms <result>.",
-        ]),
-        P("Rollback: <who reverts what, until when>."),
-    )
-
-    s += section(
-        "not-ready", "What is not ready yet",
-        *bullets([f"<Item>. Until {SENDER} applies it, <effect on the reader>."]),
-    )
-
-    s += section(
-        "other-teams", f"Tasks outside {SENDER} scope",
-        *bullets([
-            "<Item> belongs to the <team> team. Request it from <team>. Until <team> delivers it, <effect on the reader, "
-            "and what to do meanwhile>.",
-        ]),
+        "settings", "Settings and ownership",
+        P("<Initial values, settings the reader owns and properties managed by the sender.>"),
     )
 
     s += section(
@@ -414,7 +378,7 @@ def story():
         "contacts", "Whom to contact",
         table([
             ["Need", "Team"],
-            ["<request>", "<team>"],
+            ["<Dependency and what to request>", "<owning team>"],
         ], [0.78, 0.22]),
     )
 

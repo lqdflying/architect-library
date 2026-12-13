@@ -177,7 +177,7 @@ See [Installation](#installation) for Copilot / Claude Code / Codex / Antigravit
 | `notion-mcp-ops` | Notion MCP operations — fetch-before-write, CRUD, Notion-flavored Markdown, file attachments, failure avoidance. Editor variants: `plugin-notion-workspace-notion` in Cursor, `notion` in Copilot, the live `mcp__<server>__notion-*` name in Claude Code, `call_mcp_tool` / eager `mcp_<server>_*` in Antigravity (`agy`). Diagrams are drawn with `excalidraw-diagram` or `azure-iac-diagram`, then attached. |
 | `wiz-code-scan` | Wiz IaC code-scan findings and four fix levels. Editor variants: `user-wiz` in Cursor, `wiz-discover` / `wiz-execute` in Copilot, `mcp__wiz__discover` / `mcp__wiz__execute` in Claude Code, `mcp__wiz` in Codex, `call_mcp_tool` (`wiz`) or eager `mcp_<server>_*` in Antigravity (`agy`). |
 | `box-images` | Only when the user asks to run a test in a disposable container or pod: `lqdflying/osbox` (general network troubleshooting) or `lqdflying/azurebox` (Azure service integration, AKS workload identity). |
-| `azure-iac-diagram` | Draw the architecture diagram of an Azure IaC project in one fixed layout and style. Builds on `excalidraw-diagram`. |
+| `azure-iac-diagram` | Draw an Azure IaC environment end to end, including shared and external services. Use the requested style, the project reference or the house layout, in that order. Builds on `excalidraw-diagram`. |
 | `_shared` | Shared principles and Office tooling for Word, PowerPoint, and spreadsheet skills. **Must** be a sibling of those skills. |
 
 ## Custom agents

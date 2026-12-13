@@ -1,20 +1,20 @@
 ---
 name: azure-iac-diagram
-description: Draw or restyle the architecture diagram of an Azure IaC project repository in one fixed house layout, so every project diagram reads the same way. Use when asked for an architecture, infrastructure, environment, or design diagram of an Azure IaC or landing-zone project, or to make such a diagram match the other project diagrams. Builds on the excalidraw-diagram skill, which owns icons, JSON, bindings, and rendering; this skill fixes only the layout, style, and content rules. Done when the drawing shows one environment in the zone layout, uses the style tokens and route key of this skill, takes every name and address from the design or the IaC, marks every pending item in amber, and has passed the excalidraw-diagram validation and render loop with the PNG viewed.
+description: Draw or restyle an Azure IaC or landing-zone architecture, environment or infrastructure diagram. Show one environment end to end, including shared and externally owned dependencies. Use the requested style, the project reference or the house layout, in that order. Verify paths and style in the rendered PNG with excalidraw-diagram.
 ---
 
 # Azure IaC Diagram
 
-One fixed layout and style for the architecture diagram of an Azure IaC project. A reader who knows one project diagram can read the next without a new key.
+Show how the selected environment works across ownership boundaries. The vendor handoff limits what the sender delivers. That limit does not narrow the topology.
 
 **REQUIRED BASE SKILL:** `excalidraw-diagram`. It owns the Excalidraw JSON, the official Azure and vendor icons, bindings, the collision pass, and the render and validation loop. Follow it for all of those. This skill adds the design the base skill leaves open.
 
 ## Load First
 
-1. `references/layout-and-style.md` in this skill: zones, coordinates, style tokens, caption templates, route key.
+1. Inspect the project’s existing environment diagrams, including the rendered reference and its editable source when available. Follow the user’s chosen style first. Otherwise match the established project style, using the closest sibling environment as a reference. Use `references/layout-and-style.md` when the user requests the house style or when neither the user nor the project supplies a style.
 2. From `excalidraw-diagram`: `references/azure-icons.md`, `references/vendor-icons.md`, `references/json-schema.md`, `references/element-templates.md`, `references/render-validate.md`, and `references/edit-existing.md` when the file already exists.
 
-Do not load `visual-patterns.md` or `layered-server-architecture.md` from the base skill. The layout here is fixed.
+Do not load `visual-patterns.md` or `layered-server-architecture.md` from the base skill. The table below describes the house layout. When matching a project reference, retain its visual conventions instead.
 
 ## What This Skill Overrides In The Base Skill
 
@@ -29,20 +29,20 @@ Everything else in the base skill still applies: official icons for every Azure 
 
 ## Rules
 
-- **One environment per drawing.** Draw real names, subnets, and CIDRs for that environment. Do not draw `{env}` placeholders or a generic template. When the design covers several environments, draw the first one to be built and say in the subtitle how the others differ.
-- **Draw only what the design states.** Every name, address, port, SKU, and setting comes from the design document, the IaC, or the network's published address plan. Do not invent one to fill a caption.
+- **One environment per drawing.** Use the selected environment’s names, subnets and addresses. Keep the real names of shared services even when they contain another environment token. Label them as shared. Never copy a sibling’s allocations, access grants or deployment status. For a multi-environment design without a selected target, draw the first environment to be built.
+- **Use verified inputs.** Take names, addresses, ports, SKUs and settings from the design, IaC, published address plan or live reads. Distinguish designed paths from working paths. A reference drawing supplies style only.
 - **Pending is amber.** An undecided setting, an unallocated address or subnet, or a proposal that waits for approval is amber text, and an amber dashed arrow when a whole path is conditional. Write what is pending and who owns it. Do not draw a pending item as settled.
-- **Ownership is containment.** A resource the project creates sits inside the compute region, the App Service or Functions block, or the project PaaS box. A shared platform service sits in the shared-platform band. A system another team owns sits in the external band. Do not draw a platform or external resource inside a project boundary.
-- **The central AI service is its own box.** When the project calls a shared AI gateway, draw the Central AI service box: the gateway's private endpoint, API Management, the shared Foundry account, and one panel with the gateway host and the header the caller sends. Do not reduce it to one icon in the external band, and never put a key value in the panel.
-- **A private endpoint is in a subnet; its service is not.** The endpoint icon sits in its subnet box. The service icon sits on the same row: in the PaaS box, or in the App Service or Functions block when the service is such an app.
-- **An App Service or Functions app is one node in its own block.** The block holds the inbound endpoint subnet, the VNet integration subnet, and one app icon. The plan is text below the app's caption, not a second node. Do not put the apps in the PaaS box.
+- **Show the whole path.** Follow each workload from its caller through ingress, compute, private services and egress. Include the shared and external components it uses even when another team provisions them. Keep them outside project ownership boundaries. For a project workload inside a shared cluster, label the cluster as shared and show the workload in its namespace.
+- **Show shared AI calls.** When the design uses the central AI service, connect the callers to the gateway private endpoint, API Management and shared Foundry account. Group them separately and show the verified host and caller header when known. Use the Central AI service box and call panel in the house layout. Never show a key value.
+- **Place each private endpoint in its subnet.** Connect it to its target service outside the subnet. Keep inbound endpoints distinct from outbound VNet integration.
+- **Draw each App Service or Functions app once.** Show both network sides when used. Keep the plan in the app caption. In the house layout, use the dedicated app block with the inbound and integration subnets.
 - **Leave out what the design does not have.** Drop an empty zone or band and close the gap. Do not keep an empty box for symmetry.
 - **No second story.** No timeline, phase list, apply order, or role-assignment table on this drawing. Those belong in the design document or in a separate drawing.
 
 ## Workflow
 
-1. **Inventory.** From the design and the IaC, list: the compute (cluster, node pools, web apps, VMs), each private endpoint with its subnet and address, each PaaS service with the settings that matter, the shared platform services the project uses, the external systems it reaches, and everything still pending.
-2. **Place the zones.** Follow `references/layout-and-style.md`. Fix the endpoint rows first: they set the height of the PaaS box and the position of the external band.
+1. **Inventory paths.** List compute resources, subnets, endpoints and services from the design and IaC. Trace ingress (for example, F5 to the AKS Gateway and workload), outbound traffic through the actual firewall (such as Palo Alto), private endpoints and their services, deployment, DNS, identity, telemetry and shared APIs where used. Record ownership, status and environment-specific values for each path. Include only dependencies supported by the design or deployment.
+2. **Apply the selected style.** When matching a reference, preserve its orientation, grouping, icons, typography, colors, route meanings and legend. Reflow for differences in the target environment. With the house layout, place endpoint rows first to size the PaaS box and external band.
 3. **Write the JSON** as the base skill requires, one section at a time, with stable descriptive IDs. Group each icon with its caption.
 4. **Embed icons** with the base skill's helpers. Every depicted endpoint gets its own Private Endpoints icon.
 5. **Validate and render** with the base skill: binding and orthogonality checks, collision pass, render, view the PNG, crop and view the dense regions, fix, and repeat.
@@ -54,14 +54,10 @@ Save both files beside the design: `design-docs/<project>-<env>-architecture.exc
 ## Delivery Checklist
 
 - [ ] One environment; no placeholder tokens in any label
-- [ ] Every endpoint, service, subnet, and address on the drawing is in the inventory, and every inventory item is on the drawing or deliberately left to the design document
-- [ ] Zones, row rhythm, and icon sizes match `references/layout-and-style.md`
-- [ ] Style tokens match: fonts, colors, boundary strokes, sharp corners
-- [ ] Route colors follow the key, and the legend lists only the families drawn
-- [ ] Every pending item is amber and names what is pending
-- [ ] A consumed central AI service is drawn as its own box with endpoint, API Management, Foundry account, and call panel
-- [ ] App Service or Functions apps are drawn once, in their own block with both subnets, and no plan node stands apart
-- [ ] Title and subtitle follow the templates
+- [ ] Compare the PNG with the inventory and trace each path from caller to destination. Restore any missing hop, including shared ingress, firewall, gateway and platform services. Ownership is clear throughout.
+- [ ] Check the rendered diagram against the selected style. When matching a reference, compare both images side by side at the same scale. When using the house layout, check its zones, rows, style tokens, title templates and route key. The legend explains only the routes drawn.
+- [ ] Each name, subnet and address matches the target or a verified shared dependency. Every pending item is amber and identifies the owner.
+- [ ] Each private endpoint connects to its target. App and AI paths show the network sides and services the design uses.
 - [ ] Base skill validation passed: bindings reciprocal, routes orthogonal, no collisions, every icon visible in the viewed PNG
 - [ ] The design document links the PNG and the source
 

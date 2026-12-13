@@ -1,6 +1,6 @@
 # azure-iac-diagram
 
-Agent skill that fixes the layout and style of the architecture diagram of an Azure IaC project, so every project diagram reads the same way: users and edge on the left, the compute VNet, the firewall, the private endpoint subnets, the project PaaS box on the right, a shared-platform band above, and an external-dependencies band and the Central AI service box below.
+Draw one Azure IaC environment end to end, including its shared and external dependencies. Follow the user’s chosen style first. Otherwise match the project’s reference diagram or, when none exists, use the house layout in [Layout and style](references/layout-and-style.md).
 
 It builds on [`excalidraw-diagram`](../excalidraw-diagram/README.md). That skill owns the Excalidraw JSON, the official Azure and vendor icons, the validation rules, and the renderer. This skill adds only the design rules and does not copy any of those files.
 
