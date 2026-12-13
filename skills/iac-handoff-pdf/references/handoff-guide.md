@@ -4,68 +4,57 @@ Reference for `iac-handoff-pdf`. A handoff tells one reader, usually an applicat
 
 ## Section catalog
 
-`section()` numbers the sections in the order of its calls. Order them in the reader's work order: what exists, how to reach it, who they are, then each task they perform, then what is missing, what other teams own, and whom to ask. Keep a section only when the environment has something for it.
+`section()` numbers the sections in the order of its calls. Start with what the sender delivered, then show how the reader can reach and use it. Keep the same scope when updating a previous handoff or adapting a sibling environment.
 
 | Section | Keep when | Content |
 |---------|-----------|---------|
-| Title block | Always | The PIL logo on the left. On the right: title `<PROJECT ENV> Infrastructure Handoff`, subtitle `<scope> · <sender> to <recipient> · <region>`, version line `Version N · <date>`. Then one paragraph: provisioned and verified on `<date>`, every topic in section order, which environments are not provisioned yet, and `Secret values are not included.` |
-| Not ready yet line | "What is not ready yet" has an item | One line under the opening paragraph, so the reader sees it on the first page: `**Not ready yet:** <item>, <item>. See section [[not-ready]].` It names every item of that section and nothing else. |
-| Outside scope line | "Tasks outside <sender> scope" has an item | One line under the opening paragraph: `**Outside <sender> scope:** <item> (<team>), <item> (<team>). See section [[other-teams]].` It names every item of that section with its owning team and nothing else. |
+| Title block | Always | PIL logo, `<PROJECT ENV> Infrastructure Handoff`, scope, sender, recipient, region, version and date. State what the sender provisioned and what was verified, with the date. End with `Secret values are not included.` |
 | New in version N | Every version after 1.0 | `**New in version N**, applied on <date>:` followed by one bullet per change since the previous version, each with the section it touches: `A Windows VM, <name> at <ip>, is provisioned. See section [[vm]].` The template prints the newest `HISTORY` entry. |
-| Before you start | The reader must request access before anything works | Amber note box headed `Before you start`, on the first page. One numbered item per question that applies under "Before you start items". |
-| Environment | Always | Item / Value table: subscription, tenant ID, region, resource group, and the jump host or entry address the reader uses. |
-| Provisioned resources | Always | Purpose / Name / Configuration table: one row per resource with its exact name and the settings the reader relies on (version, size, TLS, keys disabled). Then one paragraph: which resources have public network access disabled, and what is not provisioned yet. |
+| Before you start | Any question below applies | One amber box on page one. Include each applicable item once, in order. |
+| Environment | Always | Item / Value table with subscription, tenant, region, resource group and entry point. Identify shared infrastructure and confirmed operational context here, including the reader’s namespace and service account where applicable. |
+| Provisioned resources | Always | Purpose / Name / Configuration table. Include only resources the sender provisioned. Give the exact names, access settings and limits the reader relies on. |
 | Private endpoints and host names | Private endpoints, custom DNS, or controlled egress exist | Host name / Address / Port table. Tell the reader to use the normal host name, not the `privatelink` name. Then one paragraph: the egress address or range, and whom to ask for another destination. |
 | Identities and access | Always | Identity / Used by / Access granted table, one row per sign-in account, cluster account, and workload identity. Show only the IDs the reader configures, usually the client ID. When two accounts share a name, add `These are different accounts. Do not use one in place of another.` Bullets after the table: what fails without the identity (for example, access keys disabled) and whom to ask for another role. |
-| Sign in and check access | People sign in to a jump host, portal, or cluster | Ordered steps, a copy-ready command block, then `What <account> can do:` with one bullet per allowed action and one for what it cannot do. |
-| Task sections | One per task the reader performs | Publish the application, read secrets, connect to a database, pull images, store files, deploy. Each follows the task pattern below. |
+| Sign in and check access | The reader has verified sign-in access | Give the entry point, authorized account, a scoped access check and the expected result. A workload grant does not grant the reader personal access. |
+| Task sections | The reader can use or check a delivered resource | Follow the task pattern below. Exclude application build instructions, deployment workflows and other teams’ configuration procedures. |
 | Guardrails | A policy denies requests | Object / Rule table: what is denied, on which operation, and what to use instead. Existing objects keep running. |
-| Secrets | The application reads secrets | When the reader cannot write the vault, open with a callout that names the request path: `To add or change any secret in <vault>, submit the <request type> <catalog name> to <sender>.` Then Secret name / Purpose / Readable by / Status (`Entered`, `Waiting for your value`, `Not created`). Who supplies each value and who enters it. The reference format or client call that reads it. Never a value. |
-| Settings you own | IaC sets values once and then ignores changes | Which settings the reader owns, which properties IaC manages (`the next apply reverts the change`), and what to restore if the resource is recreated. |
-| Cutover or first deployment | A change needs coordination | Numbered steps that name who acts in each step and what confirms it. Then the rollback and the window it stays available. |
-| What is not ready yet | Something the sender provisions is designed but not applied | One bullet per item: what is missing, and the effect on the reader until the sender applies it (`connections time out`). Only work the sender still delivers goes here. |
-| Tasks outside <sender> scope | Another team owns something the reader needs | One bullet per item: `<Item> belongs to the <team> team. Request it from <team>.` Then the effect on the reader until that team delivers it, and what the reader does meanwhile. The sender is not the actor in these bullets. |
+| Secrets | A delivered workload has secret access | Give secret names, purposes, verified status, readers and the supported reference format. The vendor or developer team submits `CSR 0705-Application Secret Onboarding` to the sender to add or change secrets. A grant alone does not confirm a value exists. Never include values. |
+| Settings and ownership | IaC supplies initial settings | List the initial values, who maintains them and which properties IaC controls. Omit the vendor’s application configuration procedure. |
+| What is not ready yet | Only when the user explicitly requests a status section | Limit it to confirmed outstanding commitments by the sender and their effect on use. Omit the section and its summary by default. |
 | What this document does not include | Always | The secrets, admin credentials, and permissions that are withheld. Then `Reply to <sender> if <A>, <B>, or <C> fails`, listing each failure point the document describes. |
-| Whom to contact | More than one team owns something the reader needs | Need / Team table. |
+| Whom to contact | The reader needs reminders beyond the opening box | Need / Team table. State what to request and from whom. Avoid duplicating reminders already given. |
 | Version history | Every version after 1.0 | Last numbered section. Version / Date / Changes table, newest first, printed from `HISTORY`. A reader who skipped a version finds its changes here. |
 | Appendix: topology | The repo has a topology diagram | Last page: landscape, the existing PNG, one caption line naming the environment the addresses belong to. The diagram meets the appendix rule under "Writing rules". |
 
 ## Before you start items
 
-Write one numbered item for each question that applies, in this order. Each item reads `**N. <Topic>: <action>.** <Why it blocks the work and what it opens.> See section [[key]].`
+Evaluate each question separately. Keep one numbered item per applicable prerequisite, in this order. Renumber after trimming. Omit the box only if none apply. Keep procedures, rollout steps and general advice out of the box.
 
 | Question | Item |
 |----------|------|
-| Is the cluster API, a VM, or another entry point private? | The jump host or privileged-access tool, the account, and the only place the reader works from: `Cluster access: sign in to the jump host as <account>.` One item per entry point. |
-| Does the reader work from their own devices? | The client VPN and the firewall rules for their addresses, and the team that grants both: `Access from your own devices: request client VPN from <network team>.` |
-| Does the workload use a shared service that another team owns? | The owning team: `<Service>: contact <team>.` |
-| Do network and access changes go through the owning teams? | The last item: `Integration troubleshooting: allow time.` Name the team the reader works with. This is the only item that is not an access request. |
+| Does the reader need private access to a cluster, VM or other entry point? | Name the verified access path and account. If the reader must request access, name the owner and request only. |
+| Does the reader need VPN or network access from their device? | Name the required access and responsible team. |
+| Does the reader depend on a shared service or need an access request before use? | Name each applicable service and whom to contact for what. If secret onboarding is a prerequisite, link to the Secrets section for `CSR 0705-Application Secret Onboarding`. |
+| Do network or access changes involve coordination between teams? | End with “Allow time for integration troubleshooting.” Identify the team to work with. Avoid promising a turnaround time. |
 
 ## Task pattern
 
-Each task section has four parts, in this order:
+For each permitted use of a delivered resource, give the exact target, a copy-ready example or check within the reader’s access, the expected result and any relevant restriction. Identify any `<placeholder>` the reader must supply.
 
-1. What to do, with exact names: namespace, service account, host, port, secret name.
-2. A copy-ready block. Use real names. Use `<placeholder>` only for a value the reader chooses, and say which values those are. A CI fragment says `Generic job fragment, not a complete workflow. Replace all REPLACE_WITH_* values.`
-3. The check command and the expected result: `Under parent gateway/internal, Accepted and ResolvedRefs must be True.`
-4. The traps, stated as facts:
-   - A negative example: `registry.example.io/app-api:1.0.0 is denied because the name does not start with app/.`
-   - A misplacement: `A label on the Deployment metadata is not enough.`
-   - What not to set: `The webhook sets AZURE_CLIENT_ID. Do not set it in the manifest.`
-   - A behavior change from the previous platform: `The old timeout limited the wait between two reads; this one limits the whole request.`
+For example, a granted identity may read a private container. Show the container name, identity and an authorized read check. If DevOps owns the release workflow, give the deployment target and a reminder to contact DevOps for access. Leave out pipeline code, chart edits and release steps.
 
 ## Writing rules
 
-- Every value comes from applied state. Sources, in order: the environment roots and their outputs, the apply guide, the design document, then a live query. A resource of this IaC that is designed but not applied goes to "What is not ready yet", not to "Provisioned resources".
+- Verify the sender’s resources and grants against applied outputs, recorded apply results or live queries. Use the design to identify expected paths and owners. Label user-confirmed operational facts accurately and distinguish them from runtime tests.
 - Establish the current state before you write `pending`, `not confirmed`, `not open` or `not ready`. Query the live object when the infrastructure already exists, including shared platform infrastructure such as a shared cluster's ingress address. Ask the user for the state of a prerequisite another team delivers, such as a firewall rule. Do not carry a status over from the design or an earlier draft.
-- A task another team owns goes under "Tasks outside <sender> scope", not under "What is not ready yet". Name the owning team and tell the reader to request it there. Do not describe that team's request forms, process or rules, and do not write that the sender sets it up.
+- For work another team owns, give only the dependency, owning team and request. Avoid forms, rules, configuration steps, workarounds, deadlines and promises on their behalf. For a sender service available on request, explain how to request it without implying a request already exists.
 - On shared infrastructure, say that it is shared and that the reader's access ends at its own namespace or resource group. Every command and check targets the reader's own resources, or a shared object the reader must use, such as a shared gateway or the central registry. Do not name another application's namespace or resources, and do not write a check against them, even to prove a denial.
-- When the handoff tells the reader to submit a request to the sender, name the request exactly as the sender's catalog lists it: `Submit the <request type> <catalog name> to <sender>.` Ask the user for a name you do not have. Do not guess one, and do not leave a bare "submit a <request type>".
-- The appendix diagram shows the handed-over environment only: its resource names and its private endpoint addresses, with no `{env}` placeholder, no other environment's values and no "design only" label. When the repo's diagram does not, say what is wrong and ask the user whether to redraw it for that environment. Do not attach it unchanged, and do not leave the appendix out without saying so.
+- Use the fixed catalog entry `CSR 0705-Application Secret Onboarding` for secret onboarding. Name it in the Secrets section without asking the user for it. For other requests to the sender, use the exact catalog name. Ask the user if it is unknown.
+- The appendix shows the complete topology for the selected environment. Trace the actual ingress, workload, egress, private service and shared dependency paths, including externally managed hops. A shared cluster or gateway may retain another tier’s name. Verify it serves this environment. Reject placeholders, unrelated environment values and unmarked proposed paths. If the drawing is unsuitable, explain the gap and request permission to redraw it unless already authorized.
 - Use the exact resource name every time. No shortened names, no "the database" when two databases exist.
 - Give an address with its port and protocol: `172.16.62.4, TCP 443`.
 - One fact per sentence. Active voice. Present tense for what exists.
-- Name the actor in every step that crosses teams: `<sender> changes the secret, and you deploy the token version.`
+- State current limitations next to the affected resource. For example, an unset messaging endpoint can be requested when needed. Do not assign future work to the sender based on that setting.
 - Cross-reference by section key, never by a typed number: `See section [[secrets]].` The template prints the current number as a link. Removing or moving a `section()` call renumbers every reference.
 - Name teams, not people, unless the project assigned named contacts for that support path.
 - Do not explain IaC internals the reader cannot act on (module names, state layout, apply phases).
@@ -81,7 +70,7 @@ Each task section has four parts, in this order:
 
 - The version counts what the reader has received. Version 1.0 is the first handoff the reader receives, and each later send is the next version (1.1, 1.2, and so on). An edit to a version that has not gone to the reader stays in that version and adds no `HISTORY` entry. `HISTORY` holds one entry per version the reader received, plus the one being prepared. Ask the user when you do not know whether the current version has been sent. Each entry has the version, the date, and one line per change with the section it touches. The template reads the version, the revision date, and the date of version 1.0 from `HISTORY`, and the footer shows both dates.
 - Every version after 1.0 starts with "New in version N" and ends with "Version history". Keep every earlier entry. When an earlier entry links to a section that no longer exists, remove that link.
-- Send the handoff after the apply that creates what it describes. If it goes out before an apply, that item belongs in "What is not ready yet".
+- Only describe a resource as delivered after confirming provisioning. Keep proposed work out of the delivery inventory.
 - Rebuild the PDF. After user confirmation, commit it together with the generator and logo when all three are in the IaC repository. Report and omit external artifacts from the commit. The commit message lists the content changes, for example `Update the <PROJECT ENV> handoff to version 1.4` followed by one line per changed section.
 
 ## Default file layout in the IaC repository
@@ -91,7 +80,7 @@ Each task section has four parts, in this order:
 | `scripts/build_<env>_handoff.py` | Generator copied from `scripts/handoff_template.py`. Holds the text and `HISTORY`. |
 | `scripts/pil-logo.png` | Title-block logo, copied from `<skill-root>/scripts/pil-logo.png`. |
 | `docs/<project>-<env>-<audience>-handoff.pdf` | The built handoff. Keep an existing file name when the repo already has one. |
-| `design-docs/<topology>.png` | Existing diagram for the appendix. Do not create one for the handoff. |
+| `design-docs/<topology>.png` | Use the verified diagram for the appendix. Create or revise it only when requested. |
 
 One generator and one PDF per environment and audience. An explicit user-supplied PDF path overrides the default within authorized write scope. Keep the generator and logo in the repository when authorized. Otherwise place both in an authorized temporary directory, keeping the logo beside the generator. Report their locations and substitute the selected paths in build and verification commands.
 
@@ -123,8 +112,8 @@ pdftotext <pdf> - | grep -n -E '<[A-Za-z][^>]*>'
 pdftoppm -r 80 -png <pdf> <scratch-dir>/page
 ```
 
-- `pdfinfo`: Title and Subject show the new version.
+- `pdfinfo` Title and Subject show the selected version.
 - The secret scan prints nothing. A hit is a stop: remove the value, rebuild, rescan.
 - The placeholder scan lists every `<...>` left in the text. Each one must be a value the reader chooses, such as `<tag>`. Template placeholders like `<team>` mean the handoff is unfinished.
-- View every rendered page: header and footer on each page; on page 1, the "Not ready yet" line, the "Outside <sender> scope" line and the "Before you start" box, each when the handoff keeps it; no clipped table cell or code line, no heading alone at a page bottom, appendix readable.
-- Compare each name, address, and port in the Environment, Provisioned resources, and host name tables against its source once more. Compare each name and address on the appendix diagram with those tables.
+- View every rendered page. Check the logo, title, header, footer, tables, code and page breaks. Compare page one with the applicable prerequisite questions, including the final coordination reminder. Check that links resolve after trimming.
+- Compare names, addresses and ports against their sources. Check the diagram for missing dependencies and the text for shared services misclassified as delivered. Remove any third-party procedure or unsupported commitment.

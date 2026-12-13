@@ -1,6 +1,8 @@
 # Layout And Style
 
-Load before placing any element. Coordinates are Excalidraw scene units with the origin at the top left. The canvas is 2470 wide; its height follows the endpoint rows.
+Use these coordinates, caption templates and route conventions when the user requests the house style or when neither the user nor the project supplies a style. In every style, trace the target environment’s actual paths. Include the shared edge, firewall and gateways wherever the design uses them, regardless of owner.
+
+Coordinates are Excalidraw scene units with the origin at the top left. The canvas is 2470 wide and its height follows the endpoint rows.
 
 ## Zone Map
 
