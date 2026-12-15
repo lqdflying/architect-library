@@ -76,7 +76,7 @@ For architecture diagrams, use `angle: 0` and `roundness: null` on arrows with a
 
 ## Image Assets
 
-An image element uses `fileId`, `status: "saved"`, `scale: [1, 1]` and its normal position/dimensions. Keep service icons at `angle: 0` and preserve their aspect ratio. The top-level `files[fileId]` entry contains `id`, `mimeType`, `dataURL`, `created` and `lastRetrieved`. For official Azure SVGs, the MIME type is `image/svg+xml` and `dataURL` starts with `data:image/svg+xml;base64,`.
+An image element uses `fileId`, `status: "saved"`, `scale: [1, 1]` and its normal position/dimensions. Keep service icons at `angle: 0` and preserve their aspect ratio. The top-level `files[fileId]` entry contains `id`, `mimeType`, `dataURL`, `created` and `lastRetrieved`. SVGs use `image/svg+xml` and `data:image/svg+xml;base64,`. The Microsoft Graph PNG uses `image/png` and `data:image/png;base64,`.
 
 Use the offline search/embed helper in `azure-icons.md` to package original Azure artwork. For F5, Palo Alto Networks, NGINX, Datadog, GitHub, and GitHub Actions, use the helper in `vendor-icons.md`. A remote image URL or local filesystem path is not a replacement for the embedded `files` entry. All image IDs must resolve before rendering.
 

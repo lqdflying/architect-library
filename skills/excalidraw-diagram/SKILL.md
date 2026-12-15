@@ -15,7 +15,7 @@ Generate `.excalidraw` JSON files that **argue visually**, not just display info
 - `references/layered-server-architecture.md` — **MCP/server architecture layout** (read before any backend, MCP, or multi-client system diagram)
 - `references/visual-patterns.md` — fan-out, convergence, timeline, tree, and other patterns
 - `references/shape-and-layout.md` — shape meaning, color, layout, text rules
-- `references/azure-icons.md` — **required for every Azure diagram**: offline official SVG lookup and embedding, preserving native artwork
+- `references/azure-icons.md` — **required for Azure diagrams, Microsoft Entra ID and Microsoft Graph**. Look up and embed the cached artwork at its original proportions.
 - `references/vendor-icons.md` — **required when a node is F5, Palo Alto Networks, NGINX, Datadog, GitHub, or GitHub Actions**: offline SVG lookup and embedding, with the brand fill applied only at embed
 - `references/edit-existing.md` — **editing an existing file**: geometric collision pass before the first PNG (load this when changing a diagram, not only when creating one)
 - `references/element-templates.md` — copy-paste JSON templates per element type
