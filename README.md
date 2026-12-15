@@ -2,7 +2,7 @@
 
 A **skill library**, **custom agent library**, and **user instructions** for Cursor, VS Code Copilot, Claude Code, Codex, and Antigravity (`agy`). Install once globally; use in any project.
 
-**Skills** handle artifacts (Excalidraw, Word, PowerPoint, spreadsheets, PDFs) and architecture workflows (API design, deprecation/migration). **Custom agents** handle focused readonly tasks such as [code review](docs/CODE-REVIEW-AGENT.md) and [security audit](docs/SECURITY-AUDITOR-AGENT.md). **Cursor user-global rules** install to `~/.cursor/rules/` and apply in every Cursor project: response style, edit scope, branch strategy, docs lookup, temporary validators, and a short trigger that loads the on-demand `review-handoff` skill. VS Code Copilot concatenates the matching fragments from [`user-rules/copilot/`](user-rules/copilot/) (generated from the Cursor sources) into `~/.copilot/copilot-instructions.md`. Codex transforms the same rules into [`user-rules/codex/`](user-rules/codex/) and installs them in a managed global `AGENTS.md` block. Claude Code transforms them into [`user-rules/claude/`](user-rules/claude/) and installs one file per rule in `~/.claude/rules/`. Antigravity (`agy`) transforms them into [`user-rules/agy/`](user-rules/agy/) with `trigger: always_on` frontmatter and installs them in `~/.gemini/config/rules/`. Host files are install copies.
+**Skills** handle artifacts (Excalidraw, Word, PowerPoint, spreadsheets, PDFs) and architecture workflows (API design, deprecation/migration). **Custom agents** handle focused readonly tasks such as [code review](docs/CODE-REVIEW-AGENT.md) and [security audit](docs/SECURITY-AUDITOR-AGENT.md). **Cursor user-global rules** install to `~/.cursor/rules/` and apply in every Cursor project: response style, edit scope, branch strategy, docs lookup, temporary validators, ITSM TK templates, and a short trigger that loads the on-demand `review-handoff` skill. VS Code Copilot concatenates the matching fragments from [`user-rules/copilot/`](user-rules/copilot/) (generated from the Cursor sources) into `~/.copilot/copilot-instructions.md`. Codex transforms the same rules into [`user-rules/codex/`](user-rules/codex/) and installs them in a managed global `AGENTS.md` block. Claude Code transforms them into [`user-rules/claude/`](user-rules/claude/) and installs one file per rule in `~/.claude/rules/`. Antigravity (`agy`) transforms them into [`user-rules/agy/`](user-rules/agy/) with `trigger: always_on` frontmatter and installs them in `~/.gemini/config/rules/`. Host files are install copies.
 
 Compatible with [Cursor](https://cursor.com), [VS Code + GitHub Copilot](https://code.visualstudio.com/docs/copilot/customization/agent-skills), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), OpenCode, [Codex](https://learn.chatgpt.com/docs/build-skills), and [Google Antigravity](https://antigravity.google).
 
@@ -270,6 +270,18 @@ Intermediate status and validator scripts go under `/tmp`. They are not added to
 | Claude Code | [`user-rules/claude/temp-validators.md`](user-rules/claude/temp-validators.md) (generated) | `~/.claude/rules/temp-validators.md` |
 | Antigravity (`agy`) | [`user-rules/agy/temp-validators.md`](user-rules/agy/temp-validators.md) (generated) | `~/.gemini/config/rules/temp-validators.md` (`trigger: always_on`) |
 
+## ITSM TK (Cursor, Copilot, Codex, Claude Code, and Antigravity)
+
+Formats ITSM ticket drafts by ticket type. Currently defines the NetOps static IP request format: a title, one request line, and one entry per address with three fields only (`Hostname`, `Subnet` with CIDR, and `Purpose`).
+
+| Editor | Source | Installed file |
+|--------|--------|----------------|
+| Cursor | [`user-rules/cursor/itsm-tk.mdc`](user-rules/cursor/itsm-tk.mdc) | `~/.cursor/rules/itsm-tk.mdc` (`alwaysApply: true`) |
+| Copilot | [`user-rules/copilot/itsm-tk.md`](user-rules/copilot/itsm-tk.md) | Concatenated into `~/.copilot/copilot-instructions.md` |
+| Codex | [`user-rules/codex/itsm-tk.md`](user-rules/codex/itsm-tk.md) (generated) | Managed block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md` |
+| Claude Code | [`user-rules/claude/itsm-tk.md`](user-rules/claude/itsm-tk.md) (generated) | `~/.claude/rules/itsm-tk.md` |
+| Antigravity (`agy`) | [`user-rules/agy/itsm-tk.md`](user-rules/agy/itsm-tk.md) (generated) | `~/.gemini/config/rules/itsm-tk.md` (`trigger: always_on`) |
+
 ## Subagent delegation (Claude Code only)
 
 The main session chairs the work and subagents do the subtasks. The main session delegates when a task has two or more independent subtasks or a subtask that spans several files, then reads the diff and runs the check before it accepts a subagent's report. A question, a one-file edit, and a review turn stay in the main session. A subagent executes its brief and does not delegate again.
@@ -368,6 +380,7 @@ architect-library/
       branch-strategy.mdc
       docs-lookup.mdc
       temp-validators.mdc
+      itsm-tk.mdc
     claude/                   # generated by scripts/sync_claude_rules.sh → ~/.claude/rules/
     claude-only/              # hand-written, Claude Code only
       subagent-delegation.md  # → ~/.claude/rules/
@@ -381,6 +394,7 @@ architect-library/
       review-handoff.md
       docs-lookup.md
       temp-validators.md
+      itsm-tk.md
   agents/                     # custom agent library (source)
     code-review/
     security-auditor/
@@ -574,7 +588,7 @@ bash scripts/install_library.sh all agy project      # project skills and agents
 | Agents | `~/.cursor/agents/<name>.md` | `~/.copilot/agents/<name>.agent.md` | `~/.claude/agents/<name>.md` | `~/.codex/agents/<name>.toml` | `~/.gemini/config/agents/<name>.md` |
 | User-global rules | `~/.cursor/rules/<name>.mdc` | `~/.copilot/copilot-instructions.md` | `~/.claude/rules/<name>.md`, managed keys in `~/.claude/settings.json` | `~/.codex/AGENTS.md` (managed block) | `~/.gemini/config/rules/<name>.md` |
 
-Codex respects `CODEX_HOME` for agents and `AGENTS.md`; user skills stay under `~/.agents/skills/`. Codex installation needs Python 3, with no extra Python packages. Its six instruction fragments in `user-rules/codex/` are generated from the existing Cursor rules by `bash scripts/sync_codex_rules.sh`. The installer preserves personal instructions outside the managed block and checks conflicts before writing. Project installs use `.agents/skills/` and `.codex/agents/`, leaving project `AGENTS.md` untouched. Cursor, VS Code Copilot, and Antigravity also read `.agents/skills/`; the Codex variant skills are marked Codex only so other editors use their own copy.
+Codex respects `CODEX_HOME` for agents and `AGENTS.md`; user skills stay under `~/.agents/skills/`. Codex installation needs Python 3, with no extra Python packages. Its seven instruction fragments in `user-rules/codex/` are generated from the existing Cursor rules by `bash scripts/sync_codex_rules.sh`. The installer preserves personal instructions outside the managed block and checks conflicts before writing. Project installs use `.agents/skills/` and `.codex/agents/`, leaving project `AGENTS.md` untouched. Cursor, VS Code Copilot, and Antigravity also read `.agents/skills/`; the Codex variant skills are marked Codex only so other editors use their own copy.
 
 Claude Code rules in `user-rules/claude/` are generated from the same Cursor rules by `bash scripts/sync_claude_rules.sh`. A global install copies them to `~/.claude/rules/<name>.md`, which Claude Code loads in every project. The hand-written Claude Code-only rule in `user-rules/claude-only/` is copied with them, and the keys in `user-rules/claude-only/settings.json` are merged into `~/.claude/settings.json` (Python 3 required). The installer does not touch `~/.claude/CLAUDE.md`, other files in `~/.claude/rules/`, or other settings keys. Project installs do not write `.claude/rules/` or `.claude/settings.json`.
 
@@ -730,8 +744,8 @@ for example `$word-document Create an HLD`. Other skills can be selected from th
 Ask Codex to use the `code-review` or `security-auditor` custom agent by name.
 Those agents return ledger entries to the parent, which records them under `/tmp`.
 
-The six user rules keep the Cursor policies: response style, edit scope, branch
-strategy, review handoff, documentation lookup, and temporary validators. Edit
+The seven user rules keep the Cursor policies: response style, edit scope, branch
+strategy, review handoff, documentation lookup, temporary validators, and ITSM TK. Edit
 `user-rules/cursor/`, then run all four rule sync scripts. Do not
 edit generated fragments or the managed global instruction block directly.
 

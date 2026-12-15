@@ -92,14 +92,15 @@ Installed to `~/.cursor/rules/<name>.mdc` (not the Cursor Settings → Customize
 | `branch-strategy.mdc` | One working branch at a time (the branch already checked out). Before the first write, `git status --short --branch` decides the branch, including when a session note says the directory is not a git repo. No edit, commit, or push on `main`. No switch off a branch that still has unmerged commits or uncommitted files. A new branch only from `main`, when `main` is checked out and no working branch exists, or the user asks, named from branch names already used in that repository without asking the user for the name. After the branch is merged and the tree is clean, stay on it and fast-forward `origin/main` before the next edit. An agent checkout of `main` while a working branch exists is not a reason to create another branch. Mixed topics on one branch are expected. Pause before `git commit` or `git push`. Matching Copilot fragment: `user-rules/copilot/branch-strategy.md`. |
 | `docs-lookup.mdc` | Code documentation uses Microsoft Learn or Context7 MCP first. Native web search and fetch run only when no documentation MCP applies, the call fails, or the result has nothing usable. A fact is checked before it is stated: provider behavior against the pinned version's docs, live values against the live object, value ownership against the repo rule. Matching Copilot fragment: `user-rules/copilot/docs-lookup.md`. |
 | `temp-validators.mdc` | Intermediate status and validator scripts go under `/tmp` and are not added to the current code repository. Matching Copilot fragment: `user-rules/copilot/temp-validators.md`. |
+| `itsm-tk.mdc` | Formats ITSM ticket drafts by ticket type (currently NetOps static IP requests: title, one request line, and `Hostname`, `Subnet` with CIDR, and `Purpose` per address only). Matching Copilot fragment: `user-rules/copilot/itsm-tk.md`. |
 
 ### Copilot always-on instruction (`user-rules/copilot/`)
 
-Global Copilot install concatenates `response-style.md`, `edit-scope.md`, `branch-strategy.md`, `review-handoff.md`, `docs-lookup.md`, and `temp-validators.md` into `~/.copilot/copilot-instructions.md`. That path is the personal always-on file for Copilot Agent Host chats. Fragments have no `alwaysApply` frontmatter. They are generated from `user-rules/cursor/` by `bash scripts/sync_copilot_rules.sh`; do not hand-edit them. Install verify fails when they drift from the Cursor sources. Project-scope install does not write `.github/copilot-instructions.md`.
+Global Copilot install concatenates `response-style.md`, `edit-scope.md`, `branch-strategy.md`, `review-handoff.md`, `docs-lookup.md`, `temp-validators.md`, and `itsm-tk.md` into `~/.copilot/copilot-instructions.md`. That path is the personal always-on file for Copilot Agent Host chats. Fragments have no `alwaysApply` frontmatter. They are generated from `user-rules/cursor/` by `bash scripts/sync_copilot_rules.sh`; do not hand-edit them. Install verify fails when they drift from the Cursor sources. Project-scope install does not write `.github/copilot-instructions.md`.
 
 ### Codex user instructions (`user-rules/codex/`)
 
-The same six user-rule groups are generated from the canonical Cursor sources
+The same seven user-rule groups are generated from the canonical Cursor sources
 with `bash scripts/sync_codex_rules.sh`. Do not hand-edit the Codex fragments.
 The transformation drops Cursor frontmatter, changes the scope wording to Codex,
 uses `~/.agents/skills/` for skills, and adapts the allowed instruction paths to
@@ -134,7 +135,7 @@ See official documentation for [skill discovery and invocation metadata](https:/
 
 ### Claude Code user rules (`user-rules/claude/`)
 
-The same six user-rule groups are generated from the Cursor sources with
+The same seven user-rule groups are generated from the Cursor sources with
 `bash scripts/sync_claude_rules.sh`. Do not hand-edit them. The transformation
 drops Cursor frontmatter, changes the scope wording to Claude Code, uses
 `~/.claude/skills/` for skills, and allows writes to `~/.claude/` instead of
@@ -153,7 +154,7 @@ refresh requires the installed `review-handoff` skill; on a fresh machine use
 These two files are hand-written and have no Cursor source.
 
 `subagent-delegation.md` installs to `~/.claude/rules/subagent-delegation.md`
-with the six generated rules. The main session splits a task into subtasks,
+with the seven generated rules. The main session splits a task into subtasks,
 delegates them to subagents, and reviews what they return. Small tasks and
 review turns stay in the main session. Claude Code has no priority setting for
 rule files, so the rule states its own precedence in its text.
@@ -181,7 +182,7 @@ write `.claude/settings.json`.
 
 ### Antigravity (`agy`) user rules (`user-rules/agy/`)
 
-The same six user-rule groups are generated from the Cursor sources with
+The same seven user-rule groups are generated from the Cursor sources with
 `bash scripts/sync_agy_rules.sh`. Do not hand-edit them. The transformation
 keeps YAML frontmatter, replaces `alwaysApply: true` with `trigger: always_on`,
 changes the scope wording to Antigravity, uses `~/.gemini/config/skills/` for
@@ -196,7 +197,8 @@ Antigravity IDE/extensions. A `rules agy` refresh requires the installed
 `review-handoff` skill; on a fresh machine use `all agy`. Project scope installs
 `.agents/skills/` and `.agents/agents/` only and does not write `.agents/rules/`.
 
-**Source of truth:** `<repo>/skills/<name>/`, `<repo>/agents/<name>/`, `<repo>/user-rules/cursor/<name>.mdc`, and `<repo>/user-rules/copilot/{response-style,edit-scope,branch-strategy,review-handoff,docs-lookup,temp-validators}.md`  
+**Source of truth:** `<repo>/skills/<name>/`, `<repo>/agents/<name>/`, `<repo>/user-rules/cursor/<name>.mdc`, and `<repo>/user-rules/copilot/{response-style,edit-scope,branch-strategy,review-handoff,docs-lookup,temp-validators,itsm-tk}.md`
+
 **Do not** copy into `<repo>/.cursor/skills/`, `<repo>/.cursor/agents/`, or `<repo>/.cursor/rules/` — use `install_library.sh`.
 
 ---
@@ -218,12 +220,14 @@ test -f "$REPO/user-rules/cursor/edit-scope.mdc" && \
 test -f "$REPO/user-rules/cursor/branch-strategy.mdc" && \
 test -f "$REPO/user-rules/cursor/docs-lookup.mdc" && \
 test -f "$REPO/user-rules/cursor/temp-validators.mdc" && \
+test -f "$REPO/user-rules/cursor/itsm-tk.mdc" && \
 test -f "$REPO/user-rules/copilot/response-style.md" && \
 test -f "$REPO/user-rules/copilot/edit-scope.md" && \
 test -f "$REPO/user-rules/copilot/branch-strategy.md" && \
 test -f "$REPO/user-rules/copilot/review-handoff.md" && \
 test -f "$REPO/user-rules/copilot/docs-lookup.md" && \
 test -f "$REPO/user-rules/copilot/temp-validators.md" && \
+test -f "$REPO/user-rules/copilot/itsm-tk.md" && \
 test -f "$REPO/skills/review-handoff/SKILL.md" && \
 bash "$REPO/scripts/sync_copilot_rules.sh" --check && \
 test -f "$REPO/scripts/install_library.sh" && \
@@ -326,7 +330,7 @@ bash scripts/install_library.sh all codex
 
 Start a fresh Codex session and confirm `$word-document` and
 the other library skills are discoverable. Ask which instruction sources are
-active and confirm the six user-rule groups. Confirm the custom agents
+active and confirm the seven user-rule groups. Confirm the custom agents
 `code-review` and `security-auditor` are available. Read-only agents return a
 ledger round to the parent; the parent records it with `review-handoff`.
 If runtime discovery cannot be checked, report that separately from file-copy
@@ -386,6 +390,8 @@ test -f ~/.cursor/rules/docs-lookup.mdc && echo "OK: docs-lookup"
 grep -q 'alwaysApply: true' ~/.cursor/rules/docs-lookup.mdc && echo "OK: docs-lookup alwaysApply"
 test -f ~/.cursor/rules/temp-validators.mdc && echo "OK: temp-validators"
 grep -q 'alwaysApply: true' ~/.cursor/rules/temp-validators.mdc && echo "OK: temp-validators alwaysApply"
+test -f ~/.cursor/rules/itsm-tk.mdc && echo "OK: itsm-tk"
+grep -q 'alwaysApply: true' ~/.cursor/rules/itsm-tk.mdc && echo "OK: itsm-tk alwaysApply"
 test ! -f ~/.cursor/rules/code-review-handoff.mdc && echo "OK: legacy code-review-handoff.mdc absent"
 test ! -f ~/.cursor/rules/response-and-edit-scope.mdc && echo "OK: legacy response-and-edit-scope.mdc absent"
 cmp -s /path/to/architect-library/user-rules/cursor/review-handoff-reconciliation.mdc ~/.cursor/rules/review-handoff-reconciliation.mdc && echo "OK: host rule matches repo source"
@@ -394,6 +400,7 @@ cmp -s /path/to/architect-library/user-rules/cursor/edit-scope.mdc ~/.cursor/rul
 cmp -s /path/to/architect-library/user-rules/cursor/branch-strategy.mdc ~/.cursor/rules/branch-strategy.mdc && echo "OK: branch-strategy matches repo source"
 cmp -s /path/to/architect-library/user-rules/cursor/docs-lookup.mdc ~/.cursor/rules/docs-lookup.mdc && echo "OK: docs-lookup matches repo source"
 cmp -s /path/to/architect-library/user-rules/cursor/temp-validators.mdc ~/.cursor/rules/temp-validators.mdc && echo "OK: temp-validators matches repo source"
+cmp -s /path/to/architect-library/user-rules/cursor/itsm-tk.mdc ~/.cursor/rules/itsm-tk.mdc && echo "OK: itsm-tk matches repo source"
 test -f ~/.copilot/copilot-instructions.md && echo "OK: copilot always-on instruction"
 test -f ~/.copilot/skills/review-handoff/SKILL.md && echo "OK: copilot review-handoff skill (trigger target)"
 grep -q 'Applies in every VS Code Copilot chat.' ~/.copilot/copilot-instructions.md && echo "OK: copilot handoff opening"
@@ -404,8 +411,9 @@ grep -q '# Branch strategy' ~/.copilot/copilot-instructions.md && echo "OK: copi
 grep -q '# Review handoff' ~/.copilot/copilot-instructions.md && echo "OK: copilot review handoff"
 grep -q '# Docs lookup' ~/.copilot/copilot-instructions.md && echo "OK: copilot docs lookup"
 grep -q '# Temporary validators' ~/.copilot/copilot-instructions.md && echo "OK: copilot temporary validators"
+grep -q '# ITSM TK' ~/.copilot/copilot-instructions.md && echo "OK: copilot ITSM TK"
 ! grep -q 'alwaysApply' ~/.copilot/copilot-instructions.md && echo "OK: copilot file has no alwaysApply"
-cmp -s <(printf '%s\n\n%s\n\n%s\n\n%s\n\n%s\n\n%s\n' "$(cat /path/to/architect-library/user-rules/copilot/response-style.md)" "$(cat /path/to/architect-library/user-rules/copilot/edit-scope.md)" "$(cat /path/to/architect-library/user-rules/copilot/branch-strategy.md)" "$(cat /path/to/architect-library/user-rules/copilot/review-handoff.md)" "$(cat /path/to/architect-library/user-rules/copilot/docs-lookup.md)" "$(cat /path/to/architect-library/user-rules/copilot/temp-validators.md)") ~/.copilot/copilot-instructions.md && echo "OK: copilot instruction matches fragments"
+cmp -s <(printf '%s\n\n%s\n\n%s\n\n%s\n\n%s\n\n%s\n\n%s\n' "$(cat /path/to/architect-library/user-rules/copilot/response-style.md)" "$(cat /path/to/architect-library/user-rules/copilot/edit-scope.md)" "$(cat /path/to/architect-library/user-rules/copilot/branch-strategy.md)" "$(cat /path/to/architect-library/user-rules/copilot/review-handoff.md)" "$(cat /path/to/architect-library/user-rules/copilot/docs-lookup.md)" "$(cat /path/to/architect-library/user-rules/copilot/temp-validators.md)" "$(cat /path/to/architect-library/user-rules/copilot/itsm-tk.md)") ~/.copilot/copilot-instructions.md && echo "OK: copilot instruction matches fragments"
 find ~/.cursor/skills -maxdepth 2 -name .git -type d   # expect no output
 cd /path/to/architect-library/skills/_shared/office-tools && uv run python3 office_tools.py --help >/dev/null && echo "OK: office tools"
 bash /path/to/architect-library/scripts/runtime_readiness.sh --require-office
