@@ -6,5 +6,18 @@
   "guidelines": "https://learn.microsoft.com/azure/architecture/icons/",
   "retrieved": "2026-10-06",
   "prefix": "Azure_Public_Service_Icons/Icons/",
-  "terms_member": "Azure_Public_Service_Icons/Microsoft_Terms_of_Use.pdf"
+  "terms_member": "Azure_Public_Service_Icons/Microsoft_Terms_of_Use.pdf",
+  "supplemental": {
+    "microsoft/Microsoft-Entra-ID.svg": {
+      "source": "https://download.microsoft.com/download/3/1/a/31a56038-856a-4489-88e4-ee5a1c4352be/Microsoft%20Entra%20architecture%20icons%20-%20Oct%202023.zip",
+      "member": "Microsoft Entra architecture icons - Oct 2023/Microsoft Entra color icons SVG/Microsoft Entra ID color icon.svg",
+      "guidelines": "https://learn.microsoft.com/entra/architecture/architecture-icons",
+      "sha256": "efd9f54562bfb78bf3c77aecdd5fc31b61fce8a1cec78c4370b41fc470e54eda"
+    },
+    "microsoft/Microsoft-Graph.png": {
+      "source": "https://raw.githubusercontent.com/microsoftgraph/msgraph-sdk-powershell/4af5ac8044d35dac38a24499f2ca4f3269947f36/docs/images/graph_color256.png",
+      "license": "microsoft/LICENSE-Graph.txt",
+      "sha256": "34b00211ca3982d7a0acba543d5de09cc48bb99de61a9497d966c6a02071fc3e"
+    }
+  }
 }

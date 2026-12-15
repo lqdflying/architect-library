@@ -73,7 +73,7 @@ uv run python shift_region.py diagram.excalidraw --below 1075 --dy 108 --dry-run
 
 ## Azure Icon Cache
 
-The skill includes Microsoft's V24 SVG package under `assets/azure/`, with version, source and checksum in `manifest.json`. It installs with the skill and needs no network access during drawing. Embedded icons keep their original artwork; diagrams retain their own copy of each selected SVG.
+The offline cache in `assets/azure/` contains Microsoft's V24 SVG package, the Microsoft Entra ID SVG and the Microsoft Graph PNG. The manifest records their sources and checksums. Each diagram embeds the selected artwork in its original format.
 
 ```bash
 python3 references/azure_icons.py search "Databricks"

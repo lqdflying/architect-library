@@ -1,4 +1,4 @@
-"""Search the bundled Azure SVG archive and embed assets into existing image nodes."""
+"""Search the bundled Azure and Microsoft icons and embed assets into existing image nodes."""
 
 import argparse
 import base64
@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import struct
 import tempfile
 import time
 from xml.etree import ElementTree
@@ -30,11 +31,27 @@ def icon_names(archive, prefix):
     return sorted(name[len(prefix):] for name in archive.namelist() if name.startswith(prefix) and name.lower().endswith(".svg"))
 
 
+def load_supplemental_icons(manifest):
+    icons = {}
+    for name, metadata in manifest["supplemental"].items():
+        path = (CACHE / name).resolve()
+        if path.parent != (CACHE / "microsoft").resolve():
+            raise ValueError(f"Invalid Microsoft icon path: {name}")
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != metadata["sha256"]:
+            raise ValueError(f"Microsoft icon cache checksum mismatch: {name}")
+        icons[name] = data
+    return icons
+
+
 def search_icons(query):
     manifest, archive = load_cache()
     terms = re.findall(r"[a-z0-9]+", query.lower())
     with archive:
-        names = icon_names(archive, manifest["prefix"])
+        names = icon_names(archive, manifest["prefix"]) + list(load_supplemental_icons(manifest))
+    # A substring search for "ID" also finds Identity and Verified ID.
+    if terms == ["entra", "id"]:
+        terms = ["microsoft", "entra", "id"]
     # Match service file names first so "network" does not pull in every icon under networking/.
     by_service = [name for name in names if all(term in name.rsplit("/", 1)[-1].lower() for term in terms)]
     return by_service or [name for name in names if all(term in name.lower() for term in terms)]
@@ -77,7 +94,8 @@ def embed_icons(diagram, selections):
     selected_ids = set()
     changed = []
     with archive:
-        available = set(icon_names(archive, manifest["prefix"]))
+        supplemental = load_supplemental_icons(manifest)
+        available = set(icon_names(archive, manifest["prefix"])).union(supplemental)
         for selection in selections:
             element_id, separator, name = selection.partition("=")
             if not separator or name not in available:
@@ -88,18 +106,30 @@ def embed_icons(diagram, selections):
             element = elements.get(element_id)
             if not element or element.get("isDeleted") or element["type"] != "image":
                 raise ValueError(f"Expected an existing, non-deleted image node: {element_id}")
-            svg = archive.read(manifest["prefix"] + name)
-            ratio = svg_aspect(svg)
+            if name in supplemental:
+                data = supplemental[name]
+                prefix = "microsoft-"
+            else:
+                data = archive.read(manifest["prefix"] + name)
+                prefix = "azure-" + manifest["version"].lower() + "-"
+            if name.endswith(".png"):
+                # The PNG header stores width and height in the first IHDR chunk.
+                pixel_width, pixel_height = struct.unpack_from(">II", data, 16)
+                ratio = pixel_width / pixel_height
+                mime = "image/png"
+            else:
+                ratio = svg_aspect(data)
+                mime = "image/svg+xml"
             width, height = element.get("width") or 0, element.get("height") or 0
             if width <= 0 or height <= 0 or abs(width / height / ratio - 1) > ASPECT_TOLERANCE:
                 raise ValueError(f"Image {element_id} is {width}x{height}; resize it to the icon's width/height ratio {ratio:.3f}")
-            file_id = "azure-" + manifest["version"].lower() + "-" + hashlib.sha256(svg).hexdigest()
-            data_url = "data:image/svg+xml;base64," + base64.b64encode(svg).decode("ascii")
+            file_id = prefix + hashlib.sha256(data).hexdigest()
+            data_url = f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
             existing = files.get(file_id)
-            if existing and (existing.get("dataURL") != data_url or existing.get("mimeType") != "image/svg+xml"):
+            if existing and (existing.get("dataURL") != data_url or existing.get("mimeType") != mime):
                 raise ValueError(f"Conflicting embedded asset: {file_id}")
             if existing is None:
-                files[file_id] = {"id": file_id, "mimeType": "image/svg+xml", "dataURL": data_url, "created": timestamp, "lastRetrieved": timestamp}
+                files[file_id] = {"id": file_id, "mimeType": mime, "dataURL": data_url, "created": timestamp, "lastRetrieved": timestamp}
             if existing is None or element.get("fileId") != file_id or element.get("status") != "saved":
                 element["fileId"] = file_id
                 element["status"] = "saved"
@@ -114,11 +144,11 @@ def embed_icons(diagram, selections):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    search = commands.add_parser("search", help="List exact SVG paths in the offline cache")
+    search = commands.add_parser("search", help="List exact icon paths in the offline cache")
     search.add_argument("query", nargs="?", default="")
-    embed = commands.add_parser("embed", help="Embed selected SVGs without changing node geometry")
+    embed = commands.add_parser("embed", help="Embed selected icons without changing node geometry")
     embed.add_argument("diagram", type=Path)
-    embed.add_argument("--icon", action="append", required=True, metavar="IMAGE_ID=SVG_PATH")
+    embed.add_argument("--icon", action="append", required=True, metavar="IMAGE_ID=ICON_PATH")
     arguments = parser.parse_args()
     try:
         if arguments.command == "search":

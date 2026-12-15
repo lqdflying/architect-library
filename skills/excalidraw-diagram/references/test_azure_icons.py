@@ -43,6 +43,33 @@ class AzureIconTests(unittest.TestCase):
         self.assertEqual(azure_icons.search_icons("Private Endpoints"), [PRIVATE_ENDPOINT])
         self.assertEqual(azure_icons.search_icons("not-an-azure-service-123456"), [])
 
+    def test_microsoft_icons_embed_native_files_offline(self):
+        entra = "microsoft/Microsoft-Entra-ID.svg"
+        graph = "microsoft/Microsoft-Graph.png"
+        for query in ("Entra ID", "Microsoft Entra ID"):
+            self.assertEqual(azure_icons.search_icons(query), [entra])
+        self.assertEqual(azure_icons.search_icons("Microsoft Graph"), [graph])
+        self.assertIn("management + governance/10318-icon-service-Resource-Graph-Explorer.svg",
+                      azure_icons.search_icons("Resource Graph Explorer"))
+        self.scene["elements"][1]["height"] = 55.5
+        self.write_scene()
+        selections = [f"workspace={entra}", f"endpoint={graph}"]
+        self.assertEqual(azure_icons.embed_icons(self.path, selections), ["workspace", "endpoint"])
+        result = json.loads(self.path.read_text())
+        for element, name, mime in zip(result["elements"], (entra, graph), ("image/svg+xml", "image/png")):
+            asset = result["files"][element["fileId"]]
+            self.assertEqual(asset["mimeType"], mime)
+            prefix, payload = asset["dataURL"].split(",", 1)
+            self.assertEqual(prefix, f"data:{mime};base64")
+            self.assertEqual(base64.b64decode(payload, validate=True), (azure_icons.CACHE / name).read_bytes())
+        self.assertEqual(azure_icons.embed_icons(self.path, selections), [])
+
+    def test_square_graph_node_does_not_write(self):
+        before = self.path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "ratio"):
+            azure_icons.embed_icons(self.path, [f"workspace={DATABRICKS}", "endpoint=microsoft/Microsoft-Graph.png"])
+        self.assertEqual(self.path.read_bytes(), before)
+
     def test_search_prefers_service_names_over_categories(self):
         matches = azure_icons.search_icons("Virtual Network")
         self.assertIn("networking/10061-icon-service-Virtual-Networks.svg", matches)
