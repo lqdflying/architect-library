@@ -10,8 +10,8 @@ SKILL_BUNDLE="excalidraw-diagram word-document powerpoint-presentation spreadshe
 # Cursor + Copilot + Codex + Antigravity (never Claude). SKILL.<editor>.md wins over SKILL.md.
 EDITOR_VARIANT_SKILLS="mcp-tool-rules context7-docs"
 AGENT_BUNDLE="code-review security-auditor"
-CURSOR_RULE_BUNDLE="review-handoff-reconciliation response-style edit-scope branch-strategy docs-lookup temp-validators"
-COPILOT_INSTRUCTION_FRAGMENTS="response-style edit-scope branch-strategy review-handoff docs-lookup temp-validators"
+CURSOR_RULE_BUNDLE="review-handoff-reconciliation response-style edit-scope branch-strategy docs-lookup temp-validators itsm-tk"
+COPILOT_INSTRUCTION_FRAGMENTS="response-style edit-scope branch-strategy review-handoff docs-lookup temp-validators itsm-tk"
 CODEX_INSTRUCTION_FRAGMENTS="$COPILOT_INSTRUCTION_FRAGMENTS"
 CLAUDE_RULE_BUNDLE="$COPILOT_INSTRUCTION_FRAGMENTS"
 AGY_RULE_BUNDLE="$COPILOT_INSTRUCTION_FRAGMENTS"
@@ -618,6 +618,7 @@ verify_copilot_instructions() {
   grep -q '# Review handoff' "$dest" || return 1
   grep -q '# Docs lookup' "$dest" || return 1
   grep -q '# Temporary validators' "$dest" || return 1
+  grep -q '# ITSM TK' "$dest" || return 1
   if grep -q 'alwaysApply' "$dest"; then
     return 1
   fi

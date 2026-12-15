@@ -112,7 +112,7 @@ Update **agent guidance**:
 
 ## Copilot always-on instruction
 
-Fragments: `user-rules/copilot/response-style.md`, `user-rules/copilot/edit-scope.md`, `user-rules/copilot/branch-strategy.md`, `user-rules/copilot/review-handoff.md`, `user-rules/copilot/docs-lookup.md`, and `user-rules/copilot/temp-validators.md`. Plain Markdown. No `alwaysApply` frontmatter. Install concatenates them, in that order, to `~/.copilot/copilot-instructions.md`.
+Fragments: `user-rules/copilot/response-style.md`, `user-rules/copilot/edit-scope.md`, `user-rules/copilot/branch-strategy.md`, `user-rules/copilot/review-handoff.md`, `user-rules/copilot/docs-lookup.md`, `user-rules/copilot/temp-validators.md`, and `user-rules/copilot/itsm-tk.md`. Plain Markdown. No `alwaysApply` frontmatter. Install concatenates them, in that order, to `~/.copilot/copilot-instructions.md`.
 
 The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, then run `bash scripts/sync_copilot_rules.sh`, `bash scripts/sync_codex_rules.sh`, `bash scripts/sync_claude_rules.sh`, and `bash scripts/sync_agy_rules.sh`. Install verify runs `--check` and fails on drift.
 
@@ -127,7 +127,7 @@ The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, the
 
 - [ ] Every shared skill installs to `~/.agents/skills/`. An editor-variant skill follows [One skill file or one file per editor](#one-skill-file-or-one-file-per-editor): `SKILL.codex.md` is installed as `SKILL.md`, and the installer deletes the other variant files.
 - [ ] Adapt actual tool discovery, Codex configuration paths, and invocation syntax; do not copy Cursor or Copilot tool prefixes.
-- [ ] Generate all six `user-rules/codex/` fragments from Cursor sources with `bash scripts/sync_codex_rules.sh`; never hand-edit them.
+- [ ] Generate all seven `user-rules/codex/` fragments from Cursor sources with `bash scripts/sync_codex_rules.sh`; never hand-edit them.
 - [ ] New rule: update `PAIRS` in all four sync scripts and the instruction fragment bundles in the installer.
 - [ ] Global instructions live in the marked Architect Library block in `${CODEX_HOME:-$HOME/.codex}/AGENTS.md`; preserve personal content outside it.
 - [ ] Project installs leave `AGENTS.md` untouched. A rules-only global install requires the `review-handoff` skill already present.
@@ -137,7 +137,7 @@ The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, the
 
 ## Claude Code user rules
 
-- [ ] Generate all six `user-rules/claude/` fragments from Cursor sources with `bash scripts/sync_claude_rules.sh`; never hand-edit them.
+- [ ] Generate all seven `user-rules/claude/` fragments from Cursor sources with `bash scripts/sync_claude_rules.sh`; never hand-edit them.
 - [ ] Global install copies them to `~/.claude/rules/<name>.md` (`CLAUDE_RULE_BUNDLE`). It never edits `~/.claude/CLAUDE.md`. Project scope does not write `.claude/rules/`.
 - [ ] A Claude Code-only rule is hand-written in `user-rules/claude-only/<name>.md` and listed in `CLAUDE_ONLY_RULE_BUNDLE`. It has no Cursor source and no sync script.
 - [ ] Settings a Claude Code-only rule relies on go in `user-rules/claude-only/settings.json`. Global install merges those keys into `~/.claude/settings.json` (`scripts/claude_settings.py`, Python 3) and keeps every other key. Project scope does not write `.claude/settings.json`. A new key that needs a newer Claude Code raises `CLAUDE_MIN_VERSION` in `scripts/install_library.sh`.
@@ -148,7 +148,7 @@ The fragments are generated. Edit the Cursor source in `user-rules/cursor/`, the
 
 - [ ] Every shared skill installs to `~/.gemini/config/skills/` globally (or `.agents/skills/` in a project). Editor-variant skills ship `SKILL.agy.md` using Antigravity MCP discovery (`<appDataDir>/mcp/<server>/`, `call_mcp_tool`, eager `mcp_<server>_*`) and `.agents/rules/*.md` output.
 - [ ] Custom agents assemble `agy.header.md` + `INSTRUCTIONS.md` into `~/.gemini/config/agents/<name>.md` globally (or `.agents/agents/<name>.md` in a project). Read-only reviewers omit `edit_file` and `write_file` from `tools` and set `inheritMcp: true` and `commandExecutionPolicy: sandbox`.
-- [ ] Generate all six `user-rules/agy/` files from Cursor sources with `bash scripts/sync_agy_rules.sh`; never hand-edit them. Each file keeps YAML frontmatter with `trigger: always_on` and stays under Antigravity's 24 KB per-file rule cap.
+- [ ] Generate all seven `user-rules/agy/` files from Cursor sources with `bash scripts/sync_agy_rules.sh`; never hand-edit them. Each file keeps YAML frontmatter with `trigger: always_on` and stays under Antigravity's 24 KB per-file rule cap.
 - [ ] Global rules install copies `user-rules/agy/*.md` to `~/.gemini/config/rules/`, deletes legacy `review-handoff-reconciliation.md`, and leaves personal rules and `AGENTS.md`/`GEMINI.md` untouched. Project scope does not write `.agents/rules/`.
 - [ ] A rules-only global install requires the `review-handoff` skill already present in `~/.gemini/config/skills/`.
 - [ ] Run `bash scripts/sync_agy_rules.sh --check` and the installer tests, then `bash scripts/install_library.sh all agy` when Antigravity is the requested target.

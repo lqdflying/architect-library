@@ -102,6 +102,14 @@ Canonical sources: `user-rules/cursor/temp-validators.mdc` (installs to `~/.curs
 |------|-----------|
 | **temp-validators** | Intermediate status and validator scripts are written under `/tmp` and are not added to the current code repository. |
 
+## ITSM TK (user-global protocol)
+
+Canonical sources: `user-rules/cursor/itsm-tk.mdc` (installs to `~/.cursor/rules/`) and `user-rules/copilot/itsm-tk.md` (concatenated into `~/.copilot/copilot-instructions.md`). Do not duplicate the body here.
+
+| Work | Done when |
+|------|-----------|
+| **itsm-tk** | Each ITSM ticket draft follows its ticket-type section (currently NetOps IP requests: title, one request line, and `Hostname`, `Subnet` with CIDR, and `Purpose` per address only, without VNet, resource groups, NIC names, target resource names, firewall notes, or explanations). |
+
 ## Dependencies
 
 | Target | Command | For |

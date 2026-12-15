@@ -32,12 +32,14 @@ test -f "$REPO/user-rules/cursor/edit-scope.mdc" && \
 test -f "$REPO/user-rules/cursor/branch-strategy.mdc" && \
 test -f "$REPO/user-rules/cursor/docs-lookup.mdc" && \
 test -f "$REPO/user-rules/cursor/temp-validators.mdc" && \
+test -f "$REPO/user-rules/cursor/itsm-tk.mdc" && \
 test -f "$REPO/user-rules/copilot/response-style.md" && \
 test -f "$REPO/user-rules/copilot/edit-scope.md" && \
 test -f "$REPO/user-rules/copilot/branch-strategy.md" && \
 test -f "$REPO/user-rules/copilot/review-handoff.md" && \
 test -f "$REPO/user-rules/copilot/docs-lookup.md" && \
 test -f "$REPO/user-rules/copilot/temp-validators.md" && \
+test -f "$REPO/user-rules/copilot/itsm-tk.md" && \
 test -f "$REPO/skills/review-handoff/SKILL.md" && \
 bash "$REPO/scripts/sync_copilot_rules.sh" --check && \
 test -f "$REPO/scripts/install_library.sh" && \
@@ -99,14 +101,14 @@ bash /home/opc/architect-library/scripts/runtime_readiness.sh
 - Skills: `skills/` → `~/.copilot/skills/`
 - Agents: `agents/` → `~/.copilot/agents/`
 - Cursor user-global rules (`user-rules/cursor/`) install to `~/.cursor/rules/`
-- Copilot always-on fragments (`user-rules/copilot/{response-style,edit-scope,branch-strategy,review-handoff,docs-lookup,temp-validators}.md`, generated from `user-rules/cursor/` by `scripts/sync_copilot_rules.sh`) concatenate to `~/.copilot/copilot-instructions.md` on a global Copilot install
+- Copilot always-on fragments (`user-rules/copilot/{response-style,edit-scope,branch-strategy,review-handoff,docs-lookup,temp-validators,itsm-tk}.md`, generated from `user-rules/cursor/` by `scripts/sync_copilot_rules.sh`) concatenate to `~/.copilot/copilot-instructions.md` on a global Copilot install
 - Review handoff protocol is the on-demand `review-handoff` skill (`~/.copilot/skills/review-handoff/`); the fragment is only its trigger
 
 ## Codex installation
 
 When Codex is requested, use `bash scripts/install_library.sh all codex` after
 the same runtime setup. Skills go to `~/.agents/skills/`; agents and the managed
-`AGENTS.md` block go to `${CODEX_HOME:-$HOME/.codex}`. The six fragments in
+`AGENTS.md` block go to `${CODEX_HOME:-$HOME/.codex}`. The seven fragments in
 `user-rules/codex/` are generated from `user-rules/cursor/` by
 `bash scripts/sync_codex_rules.sh`; do not hand-edit them. Run all four sync scripts
 with `--check` after user-rule changes. Preserve personal instructions outside
@@ -119,7 +121,7 @@ installer regression checks.
 
 When Claude Code is requested, use `bash scripts/install_library.sh all claude`.
 Skills, agents, and rules go to `~/.claude/skills/`, `~/.claude/agents/`, and
-`~/.claude/rules/`. The six rule files in `user-rules/claude/` are generated from
+`~/.claude/rules/`. The seven rule files in `user-rules/claude/` are generated from
 `user-rules/cursor/` by `bash scripts/sync_claude_rules.sh`; do not hand-edit them.
 `user-rules/claude-only/` is hand-written: its rule (`CLAUDE_ONLY_RULE_BUNDLE`)
 is copied to `~/.claude/rules/`, and the keys in its `settings.json` are merged
@@ -133,7 +135,7 @@ write `.claude/rules/` or `.claude/settings.json`.
 
 When Antigravity (`agy`) is requested, use `bash scripts/install_library.sh all agy`.
 Skills, agents, and rules go to `~/.gemini/config/skills/`, `~/.gemini/config/agents/`,
-and `~/.gemini/config/rules/`. The six rule files in `user-rules/agy/` are generated
+and `~/.gemini/config/rules/`. The seven rule files in `user-rules/agy/` are generated
 from `user-rules/cursor/` by `bash scripts/sync_agy_rules.sh` with `trigger: always_on`
 YAML frontmatter; do not hand-edit them. Global install removes legacy
 `review-handoff-reconciliation.md` and leaves personal rules, skills, agents, and
