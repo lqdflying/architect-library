@@ -253,6 +253,49 @@ class InstallLibraryTests(unittest.TestCase):
             self.assertNotIn("Codex only", (self.home / f".cursor/skills/{name}/SKILL.md").read_text())
             self.assertNotIn("Codex only", (self.home / f".gemini/config/skills/{name}/SKILL.md").read_text())
 
+    def test_cursor_reviews_use_the_skill_installed_in_the_same_scope(self):
+        skill = ".cursor/skills/review-handoff/SKILL.md"
+        for scope, root, prefix in (("project", self.project, ""), ("global", self.home, "~/")):
+            self.install("all", "cursor", scope)
+            self.assertTrue((root / skill).is_file())
+            for path in ("rules/review-handoff-reconciliation.mdc", "agents/code-review.md",
+                         "agents/security-auditor.md"):
+                with self.subTest(scope=scope, path=path):
+                    instructions = (root / ".cursor" / path).read_text()
+                    self.assertIn(f"`{prefix}{skill}`", instructions)
+                    if scope == "project":
+                        self.assertNotIn(f"~/{skill}", instructions)
+
+    def test_cursor_project_partial_installs_require_the_local_handoff_skill(self):
+        skill = Path(".cursor/skills/review-handoff")
+        targets = (("agents", ".cursor/agents/code-review.md"),
+                   ("rules", ".cursor/rules/review-handoff-reconciliation.mdc"))
+        for state in ("empty", "global only", "missing purge script"):
+            if state == "global only":
+                shutil.copytree(self.repo / "skills/review-handoff", self.home / skill)
+            for what, path in targets:
+                with self.subTest(state=state, what=what):
+                    project = self.project / state / what
+                    project.mkdir(parents=True)
+                    if state != "empty":
+                        (project / path).parent.mkdir(parents=True)
+                        (project / path).write_text("existing instructions")
+                    missing = "SKILL.md"
+                    if state == "missing purge script":
+                        (project / skill).mkdir(parents=True)
+                        shutil.copyfile(self.repo / "skills/review-handoff/SKILL.md", project / skill / "SKILL.md")
+                        missing = "scripts/purge_handoff.py"
+                    before = snapshot(project)
+                    result = self.install(what, "cursor", "project", success=False, cwd=project)
+                    self.assertEqual(snapshot(project), before)
+                    self.assertIn(str(skill / missing), result.stderr)
+                    self.assertIn("skills cursor project", result.stderr)
+
+        self.install("skills", "cursor", "project")
+        for what, path in targets:
+            self.install(what, "cursor", "project")
+            self.assertIn(f"`{skill}/SKILL.md`", (self.project / path).read_text())
+
     def test_project_scope_preserves_global_legacy_files(self):
         for editor in ("cursor", "copilot", "claude"):
             legacy = self.home / f".{editor}/skills/handoff/SKILL.md"
@@ -339,6 +382,8 @@ class InstallLibraryTests(unittest.TestCase):
         rules = self.repo / ".cursor/rules/response-style.mdc"
         rules.parent.mkdir(parents=True)
         rules.write_text("maintainer policy")
+        self.install("rules", "cursor", "project", cwd=self.repo)
+        self.assertEqual(rules.read_text(), "maintainer policy")
         self.install("all", "cursor", "project", cwd=self.repo)
         self.assertEqual(rules.read_text(), "maintainer policy")
 

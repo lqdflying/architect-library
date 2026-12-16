@@ -183,6 +183,10 @@ install_editor_variants() {
   done
 }
 
+render_cursor_project_handoff_path() {
+  sed 's|`~/\.cursor/skills/review-handoff/SKILL\.md`|`.cursor/skills/review-handoff/SKILL.md` (relative to the project root)|g' "$@"
+}
+
 install_agent_file() {
   local name="$1"
   local header="$2"
@@ -194,7 +198,11 @@ install_agent_file() {
     exit 1
   fi
   mkdir -p "$(dirname "$dest")"
-  cat "${agent_dir}/${header}" "${agent_dir}/INSTRUCTIONS.md" > "$dest"
+  if [[ "$SCOPE" == "project" && "$header" == "cursor.header.md" ]]; then
+    render_cursor_project_handoff_path "${agent_dir}/${header}" "${agent_dir}/INSTRUCTIONS.md" > "$dest"
+  else
+    cat "${agent_dir}/${header}" "${agent_dir}/INSTRUCTIONS.md" > "$dest"
+  fi
 }
 
 remove_retired_cursor_commands() {
@@ -258,7 +266,11 @@ install_cursor_rules() {
       exit 1
     fi
     rm -f "${dest}/${name}.mdc"
-    cp -a "$src" "${dest}/${name}.mdc"
+    if [[ "$SCOPE" == "project" && "$name" == "review-handoff-reconciliation" ]]; then
+      render_cursor_project_handoff_path "$src" > "${dest}/${name}.mdc"
+    else
+      cp -a "$src" "${dest}/${name}.mdc"
+    fi
   done
 }
 
@@ -423,9 +435,28 @@ install_agents() {
   fi
 }
 
-# Check selected sources and Codex conflicts before touching any install target.
+verify_review_handoff_skill() {
+  local dir="$1" editor="$2" file
+  local recovery="bash scripts/install_library.sh skills ${editor}"
+  if [[ "$SCOPE" == "project" ]]; then
+    printf -v recovery 'bash %q skills %s project' "$REPO/scripts/install_library.sh" "$editor"
+  fi
+  for file in SKILL.md scripts/purge_handoff.py; do
+    if [[ ! -f "$dir/review-handoff/$file" ]]; then
+      echo "Missing $dir/review-handoff/$file (run: $recovery)" >&2
+      return 1
+    fi
+  done
+}
+
+# Check selected sources and dependencies before touching any install target.
 preflight() {
   local editor name src
+  if selected cursor && [[ "$SCOPE" == "project" && ( "$WHAT" == "agents" || "$WHAT" == "rules" ) ]]; then
+    if [[ "$WHAT" == "agents" ]] || ! skip_cursor_rules_into_repo; then
+      verify_review_handoff_skill "$(cursor_skills_dir)" cursor || return 1
+    fi
+  fi
   if selected codex; then
     command -v python3 >/dev/null || { echo "Codex installation requires Python 3" >&2; return 1; }
   fi
@@ -620,20 +651,6 @@ verify_copilot_instructions() {
   grep -q '# Temporary validators' "$dest" || return 1
   grep -q '# ITSM TK' "$dest" || return 1
   if grep -q 'alwaysApply' "$dest"; then
-    return 1
-  fi
-}
-
-# The always-on review-handoff trigger points at this skill; a rules-only install needs it present.
-verify_review_handoff_skill() {
-  local dir="$1"
-  local editor="$2"
-  if [[ ! -f "${dir}/review-handoff/SKILL.md" ]]; then
-    echo "Missing ${dir}/review-handoff/SKILL.md (run: bash scripts/install_library.sh skills ${editor})" >&2
-    return 1
-  fi
-  if [[ ! -f "${dir}/review-handoff/scripts/purge_handoff.py" ]]; then
-    echo "Missing ${dir}/review-handoff/scripts/purge_handoff.py (run: bash scripts/install_library.sh skills ${editor})" >&2
     return 1
   fi
 }
